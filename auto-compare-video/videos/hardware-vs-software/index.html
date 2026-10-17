@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <title>So sánh công nghệ — Hardware vs Software (Máy Tính)</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HS0Im86Rb0bcw.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+      @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HS0Im81Rb0.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 900; font-display: swap; src: url(https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HS0Im86Rb0bcw.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+      @font-face { font-family: "Be Vietnam Pro"; font-style: normal; font-weight: 900; font-display: swap; src: url(https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HS0Im81Rb0.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tTNVOVgaY.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+      @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tTOlOV.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      :root { --bg: #FFE4EC; --panel: #FFFFFF; --panel-edge: #FFB6C9; --fg: #1A1A1A; --fg-dim: #736B78; --accent-pink: #c2185b; --caption-bg: #FFF6C9; --caption-edge: #FFE082; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); font-family: "Be Vietnam Pro", sans-serif; color: var(--fg); user-select: none; -webkit-font-smoothing: antialiased; }
+      #root { position: relative; width: 1080px; height: 1920px; background: var(--bg); }
+      .clip { position: absolute; inset: 0; }
+      .glow { position: absolute; border-radius: 50%; filter: blur(80px); }
+      #glow-top { top: 260px; left: 360px; width: 360px; height: 360px; background: radial-gradient(circle, rgba(255, 182, 201, 0.45) 0%, transparent 70%); }
+      #glow-bottom { top: 1320px; left: 320px; width: 440px; height: 440px; background: radial-gradient(circle, rgba(255, 246, 201, 0.5) 0%, transparent 70%); }
+      .card { position: absolute; top: 64px; width: 400px; height: 680px; border-radius: 24px; background: var(--panel); border: 3px solid var(--panel-edge); overflow: hidden; display: flex; flex-direction: column; align-items: center; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08); transform-origin: 50% 50%; will-change: transform, opacity; }
+      #card-left { left: 120px; }
+      #card-right { left: 560px; }
+      .card-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 1; }
+      .card-header { position: absolute; top: 18px; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; }
+      .card-title { font-weight: 900; font-size: 34px; letter-spacing: 0.05em; text-transform: uppercase; color: #1F1F1F; padding: 6px 18px; border-radius: 12px; background: rgba(255, 255, 255, 0.94); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); border: 1px solid rgba(255, 182, 201, 0.6); }
+      .card-content-area { position: absolute; bottom: 20px; left: 14px; right: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+      .card-dynamic-display { position: relative; width: 100%; height: 125px; }
+      .info-pill { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(255, 255, 255, 0.95); border: 2px solid #FFB6C9; border-radius: 18px; padding: 8px 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06); opacity: 0; will-change: opacity, transform; }
+      .pill-tag { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; padding: 2px 8px; border-radius: 6px; }
+      .tag-left { background: rgba(194, 24, 91, 0.12); color: #ad1457; }
+      .tag-right { background: rgba(43, 85, 75, 0.14); color: #004d40; }
+      .pill-formula { font-size: 20px; font-weight: 900; color: #1A1A1A; line-height: 1.25; }
+      .pill-desc { font-size: 14px; font-weight: 700; color: #555555; line-height: 1.25; }
+      #vs-badge { position: absolute; top: 355px; left: 485px; width: 110px; height: 110px; border-radius: 50%; background: #ad1457; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(173, 20, 87, 0.45); border: 4px solid #ffffff; z-index: 10; transform-origin: 50% 50%; will-change: transform, opacity; }
+      #vs-badge span { font-weight: 900; font-size: 36px; color: #ffffff; letter-spacing: 0.04em; }
+      #eyebrow { position: absolute; top: 832px; left: 110px; width: 860px; text-align: center; font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 20px; letter-spacing: 0.16em; text-transform: uppercase; color: #4a2835; opacity: 0; }
+      #caption-box { position: absolute; top: 872px; left: 110px; width: 860px; height: 370px; border-radius: 28px; background: var(--caption-bg); border: 3px solid var(--caption-edge); box-shadow: 0 16px 40px rgba(255, 182, 201, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px 24px; overflow: hidden; }
+      .caption-line { position: absolute; inset: 16px; display: flex; align-items: center; justify-content: center; text-align: center; opacity: 0; }
+      .caption-line.has-example { align-items: flex-start; padding-top: 14px; }
+      .caption-line-text { display: inline-block; max-width: 100%; text-align: center; font-weight: 900; font-size: 42px; line-height: 1.25; color: var(--fg); }
+      .kw { display: inline-block; color: var(--accent-pink); transform-origin: 50% 50%; margin: 0 6px; font-weight: 900; }
+      #example-deck { position: absolute; bottom: 22px; left: 20px; right: 20px; height: 185px; display: flex; align-items: center; justify-content: center; gap: 16px; z-index: 5; }
+      .example-img { border-radius: 16px; background: #ffffff; border: 2px solid #FFB6C9; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); object-fit: contain; display: none; will-change: transform, opacity; }
+      #avatar-host { position: absolute; top: 1260px; left: 310px; width: 460px; height: 640px; opacity: 0; transform-origin: 50% 100%; }
+      #avatar-inner { position: relative; width: 100%; height: 100%; transform-origin: 50% 90%; will-change: transform; }
+      .avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom center; opacity: 0; will-change: opacity, transform; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.12)); }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-root" id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="241.2">
+      <section data-hf-id="hf-scene" id="scene" class="clip" data-start="0" data-duration="241.2" data-track-index="1">
+        <div data-hf-id="hf-glow-top" id="glow-top" class="glow"></div>
+        <div data-hf-id="hf-glow-bottom" id="glow-bottom" class="glow"></div>
+
+        <!-- top: comparison cards -->
+        <div data-hf-id="hf-card-left" id="card-left" class="card">
+          <img data-hf-id="hf-img-card-l" class="card-bg-img" src="assets/card_left_hardware.png" alt="Hardware" />
+          <div data-hf-id="hf-hdr-left" class="card-header">
+            <div data-hf-id="hf-tit-left" class="card-title">HARDWARE</div>
+          </div>
+          <div data-hf-id="hf-area-left" class="card-content-area">
+            <div data-hf-id="hf-dyn-left" class="card-dynamic-display">
+              <div data-hf-id="hf-pill-l0" id="pill-l-default" class="info-pill">
+                <span data-hf-id="hf-tag-l0" class="pill-tag tag-left">KHÁI NIỆM</span>
+                <div data-hf-id="hf-txt-l0" class="pill-formula">PHẦN CỨNG MÁY TÍNH</div>
+                <div data-hf-id="hf-desc-l0" class="pill-desc">Cơ thể vật lý thiết bị</div>
+              </div>
+              <div data-hf-id="hf-pill-l-line-1" id="pill-l-line-1" class="info-pill"><span data-hf-id="hf-tag-l-line-1" class="pill-tag tag-left">ĐẶC TRƯNG</span><div data-hf-id="hf-txt-l-line-1" class="pill-formula">HARDWARE</div><div data-hf-id="hf-desc-l-line-1" class="pill-desc">Phần cứng máy tính</div></div>
+              <div data-hf-id="hf-pill-l-line-5" id="pill-l-line-5" class="info-pill"><span data-hf-id="hf-tag-l-line-5" class="pill-tag tag-left">VẬT LÝ</span><div data-hf-id="hf-txt-l-line-5" class="pill-formula">CHẠM &amp; CẦM ĐƯỢC</div><div data-hf-id="hf-desc-l-line-5" class="pill-desc">Hữu hình, cầm nắm được</div></div>
+              <div data-hf-id="hf-pill-l-line-6" id="pill-l-line-6" class="info-pill"><span data-hf-id="hf-tag-l-line-6" class="pill-tag tag-left">VAI TRÒ</span><div data-hf-id="hf-txt-l-line-6" class="pill-formula">CƠ THỂ VẬT LÝ</div><div data-hf-id="hf-desc-l-line-6" class="pill-desc">Không có = không tồn tại</div></div>
+              <div data-hf-id="hf-pill-l-line-7" id="pill-l-line-7" class="info-pill"><span data-hf-id="hf-tag-l-line-7" class="pill-tag tag-left">LINH KIỆN</span><div data-hf-id="hf-txt-l-line-7" class="pill-formula">CPU / PROCESSOR</div><div data-hf-id="hf-desc-l-line-7" class="pill-desc">Bộ xử lý trung tâm</div></div>
+              <div data-hf-id="hf-pill-l-line-8" id="pill-l-line-8" class="info-pill"><span data-hf-id="hf-tag-l-line-8" class="pill-tag tag-left">LINH KIỆN</span><div data-hf-id="hf-txt-l-line-8" class="pill-formula">RAM / MEMORY</div><div data-hf-id="hf-desc-l-line-8" class="pill-desc">Bộ nhớ tạm đa nhiệm</div></div>
+              <div data-hf-id="hf-pill-l-line-9" id="pill-l-line-9" class="info-pill"><span data-hf-id="hf-tag-l-line-9" class="pill-tag tag-left">LINH KIỆN</span><div data-hf-id="hf-txt-l-line-9" class="pill-formula">SSD / STORAGE</div><div data-hf-id="hf-desc-l-line-9" class="pill-desc">Lưu ảnh, video, dữ liệu</div></div>
+              <div data-hf-id="hf-pill-l-line-10" id="pill-l-line-10" class="info-pill"><span data-hf-id="hf-tag-l-line-10" class="pill-tag tag-left">LINH KIỆN</span><div data-hf-id="hf-txt-l-line-10" class="pill-formula">GPU GRAPHICS</div><div data-hf-id="hf-desc-l-line-10" class="pill-desc">Xử lý ảnh, video & game</div></div>
+              <div data-hf-id="hf-pill-l-line-11" id="pill-l-line-11" class="info-pill"><span data-hf-id="hf-tag-l-line-11" class="pill-tag tag-left">NGOẠI VI</span><div data-hf-id="hf-txt-l-line-11" class="pill-formula">GIAO TIẾP VỚI MÁY</div><div data-hf-id="hf-desc-l-line-11" class="pill-desc">Nhập xuất dữ liệu</div></div>
+              <div data-hf-id="hf-pill-l-line-12" id="pill-l-line-12" class="info-pill"><span data-hf-id="hf-tag-l-line-12" class="pill-tag tag-left">BẢN CHẤT</span><div data-hf-id="hf-txt-l-line-12" class="pill-formula">VẬT LÝ HỮU HÌNH</div><div data-hf-id="hf-desc-l-line-12" class="pill-desc">Cứng, nặng, đo đếm được</div></div>
+              <div data-hf-id="hf-pill-l-line-24" id="pill-l-line-24" class="info-pill"><span data-hf-id="hf-tag-l-line-24" class="pill-tag tag-left">PHỤ THUỘC</span><div data-hf-id="hf-txt-l-line-24" class="pill-formula">CẦN SOFTWARE</div><div data-hf-id="hf-desc-l-line-24" class="pill-desc">Không lệnh thì đứng im</div></div>
+              <div data-hf-id="hf-pill-l-line-25" id="pill-l-line-25" class="info-pill"><span data-hf-id="hf-tag-l-line-25" class="pill-tag tag-left">THỰC TẾ</span><div data-hf-id="hf-txt-l-line-25" class="pill-formula">CẦN HỆ ĐIỀU HÀNH</div><div data-hf-id="hf-desc-l-line-25" class="pill-desc">CPU không OS = khối kim loại</div></div>
+              <div data-hf-id="hf-pill-l-line-29" id="pill-l-line-29" class="info-pill"><span data-hf-id="hf-tag-l-line-29" class="pill-tag tag-left">SỨC MẠNH</span><div data-hf-id="hf-txt-l-line-29" class="pill-formula">CẤU HÌNH CAO</div><div data-hf-id="hf-desc-l-line-29" class="pill-desc">Giúp ứng dụng chạy mượt</div></div>
+              <div data-hf-id="hf-pill-l-line-35" id="pill-l-line-35" class="info-pill"><span data-hf-id="hf-tag-l-line-35" class="pill-tag tag-left">HÀNH ĐỘNG</span><div data-hf-id="hf-txt-l-line-35" class="pill-formula">CHÂN TAY</div><div data-hf-id="hf-desc-l-line-35" class="pill-desc">Thực thi công việc</div></div>
+              <div data-hf-id="hf-pill-l-line-37" id="pill-l-line-37" class="info-pill"><span data-hf-id="hf-tag-l-line-37" class="pill-tag tag-left">VẬT CHẤT</span><div data-hf-id="hf-txt-l-line-37" class="pill-formula">NÉM VÀO TƯỜNG</div><div data-hf-id="hf-desc-l-line-37" class="pill-desc">Có thể vỡ tan tành!</div></div>
+              <div data-hf-id="hf-pill-l-line-39" id="pill-l-line-39" class="info-pill"><span data-hf-id="hf-tag-l-line-39" class="pill-tag tag-left">HỎNG HÓC</span><div data-hf-id="hf-txt-l-line-39" class="pill-formula">MUA MỚI / THAY THẾ</div><div data-hf-id="hf-desc-l-line-39" class="pill-desc">Tốn chi phí phần cứng</div></div>
+              <div data-hf-id="hf-pill-l-line-40" id="pill-l-line-40" class="info-pill"><span data-hf-id="hf-tag-l-line-40" class="pill-tag tag-left">CHU KỲ</span><div data-hf-id="hf-txt-l-line-40" class="pill-formula">TUỔI THỌ VẬT LÝ</div><div data-hf-id="hf-desc-l-line-40" class="pill-desc">Hao mòn theo thời gian</div></div>
+              <div data-hf-id="hf-pill-l-line-41" id="pill-l-line-41" class="info-pill"><span data-hf-id="hf-tag-l-line-41" class="pill-tag tag-left">TÓM TẮT</span><div data-hf-id="hf-txt-l-line-41" class="pill-formula">CHẠM ĐƯỢC</div><div data-hf-id="hf-desc-l-line-41" class="pill-desc">Thế giới vật lý</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-card-right" id="card-right" class="card">
+          <img data-hf-id="hf-img-card-r" class="card-bg-img" src="assets/card_right_software.png" alt="Software" />
+          <div data-hf-id="hf-hdr-right" class="card-header">
+            <div data-hf-id="hf-tit-right" class="card-title">SOFTWARE</div>
+          </div>
+          <div data-hf-id="hf-area-right" class="card-content-area">
+            <div data-hf-id="hf-dyn-right" class="card-dynamic-display">
+              <div data-hf-id="hf-pill-r0" id="pill-r-default" class="info-pill">
+                <span data-hf-id="hf-tag-r0" class="pill-tag tag-right">KHÁI NIỆM</span>
+                <div data-hf-id="hf-txt-r0" class="pill-formula">PHẦN MỀM MÁY TÍNH</div>
+                <div data-hf-id="hf-desc-r0" class="pill-desc">Linh hồn &amp; tư duy xử lý</div>
+              </div>
+              <div data-hf-id="hf-pill-r-line-2" id="pill-r-line-2" class="info-pill"><span data-hf-id="hf-tag-r-line-2" class="pill-tag tag-right">ĐẶC TRƯNG</span><div data-hf-id="hf-txt-r-line-2" class="pill-formula">SOFTWARE</div><div data-hf-id="hf-desc-r-line-2" class="pill-desc">Phần mềm máy tính</div></div>
+              <div data-hf-id="hf-pill-r-line-13" id="pill-r-line-13" class="info-pill"><span data-hf-id="hf-tag-r-line-13" class="pill-tag tag-right">VÔ HÌNH</span><div data-hf-id="hf-txt-r-line-13" class="pill-formula">KHÔNG THỂ CHẠM</div><div data-hf-id="hf-desc-r-line-13" class="pill-desc">Không có hình thể vật lý</div></div>
+              <div data-hf-id="hf-pill-r-line-14" id="pill-r-line-14" class="info-pill"><span data-hf-id="hf-tag-r-line-14" class="pill-tag tag-right">CẤU THÀNH</span><div data-hf-id="hf-txt-r-line-14" class="pill-formula">MÃ CODE &amp; DỮ LIỆU</div><div data-hf-id="hf-desc-r-line-14" class="pill-desc">Thuật toán xử lý</div></div>
+              <div data-hf-id="hf-pill-r-line-15" id="pill-r-line-15" class="info-pill"><span data-hf-id="hf-tag-r-line-15" class="pill-tag tag-right">VAI TRÒ</span><div data-hf-id="hf-txt-r-line-15" class="pill-formula">LINH HỒN &amp; SUY NGHĨ</div><div data-hf-id="hf-desc-r-line-15" class="pill-desc">Tư duy điều khiển</div></div>
+              <div data-hf-id="hf-pill-r-line-16" id="pill-r-line-16" class="info-pill"><span data-hf-id="hf-tag-r-line-16" class="pill-tag tag-right">NỀN TẢNG</span><div data-hf-id="hf-txt-r-line-16" class="pill-formula">OPERATING SYSTEM</div><div data-hf-id="hf-desc-r-line-16" class="pill-desc">Quản lý toàn bộ máy</div></div>
+              <div data-hf-id="hf-pill-r-line-17" id="pill-r-line-17" class="info-pill"><span data-hf-id="hf-tag-r-line-17" class="pill-tag tag-right">ỨNG DỤNG</span><div data-hf-id="hf-txt-r-line-17" class="pill-formula">WEB BROWSER</div><div data-hf-id="hf-desc-r-line-17" class="pill-desc">Lướt web, xem video</div></div>
+              <div data-hf-id="hf-pill-r-line-18" id="pill-r-line-18" class="info-pill"><span data-hf-id="hf-tag-r-line-18" class="pill-tag tag-right">ỨNG DỤNG</span><div data-hf-id="hf-txt-r-line-18" class="pill-formula">VĂN PHÒNG</div><div data-hf-id="hf-desc-r-line-18" class="pill-desc">Soạn thảo, viết báo cáo</div></div>
+              <div data-hf-id="hf-pill-r-line-19" id="pill-r-line-19" class="info-pill"><span data-hf-id="hf-tag-r-line-19" class="pill-tag tag-right">ỨNG DỤNG</span><div data-hf-id="hf-txt-r-line-19" class="pill-formula">GRAPHIC DESIGN</div><div data-hf-id="hf-desc-r-line-19" class="pill-desc">Chỉnh sửa ảnh chuyên nghiệp</div></div>
+              <div data-hf-id="hf-pill-r-line-20" id="pill-r-line-20" class="info-pill"><span data-hf-id="hf-tag-r-line-20" class="pill-tag tag-right">GIẢI TRÍ</span><div data-hf-id="hf-txt-r-line-20" class="pill-formula">VIDEO GAMES</div><div data-hf-id="hf-desc-r-line-20" class="pill-desc">Liên Minh, Esports...</div></div>
+              <div data-hf-id="hf-pill-r-line-21" id="pill-r-line-21" class="info-pill"><span data-hf-id="hf-tag-r-line-21" class="pill-tag tag-right">ỨNG DỤNG</span><div data-hf-id="hf-txt-r-line-21" class="pill-formula">TIỆN ÍCH HẰNG NGÀY</div><div data-hf-id="hf-desc-r-line-21" class="pill-desc">Chat, nghe nhạc, AI</div></div>
+              <div data-hf-id="hf-pill-r-line-22" id="pill-r-line-22" class="info-pill"><span data-hf-id="hf-tag-r-line-22" class="pill-tag tag-right">BẢN CHẤT</span><div data-hf-id="hf-txt-r-line-22" class="pill-formula">VÔ HÌNH ĐIỀU KHIỂN</div><div data-hf-id="hf-desc-r-line-22" class="pill-desc">Chỉ huy hoạt động máy</div></div>
+              <div data-hf-id="hf-pill-r-line-26" id="pill-r-line-26" class="info-pill"><span data-hf-id="hf-tag-r-line-26" class="pill-tag tag-right">PHỤ THUỘC</span><div data-hf-id="hf-txt-r-line-26" class="pill-formula">CẦN HARDWARE</div><div data-hf-id="hf-desc-r-line-26" class="pill-desc">Cần chỗ để chạy</div></div>
+              <div data-hf-id="hf-pill-r-line-27" id="pill-r-line-27" class="info-pill"><span data-hf-id="hf-tag-r-line-27" class="pill-tag tag-right">THỰC TẾ</span><div data-hf-id="hf-txt-r-line-27" class="pill-formula">CẦN PHẦN CỨNG CHỨA</div><div data-hf-id="hf-desc-r-line-27" class="pill-desc">Không thể chạy trên giấy</div></div>
+              <div data-hf-id="hf-pill-r-line-30" id="pill-r-line-30" class="info-pill"><span data-hf-id="hf-tag-r-line-30" class="pill-tag tag-right">TỐI ƯU</span><div data-hf-id="hf-txt-r-line-30" class="pill-formula">CODE TỐT</div><div data-hf-id="hf-desc-r-line-30" class="pill-desc">Khai thác tối đa phần cứng</div></div>
+              <div data-hf-id="hf-pill-r-line-35" id="pill-r-line-35" class="info-pill"><span data-hf-id="hf-tag-r-line-35" class="pill-tag tag-right">QUYẾT ĐỊNH</span><div data-hf-id="hf-txt-r-line-35" class="pill-formula">BỘ NÃO</div><div data-hf-id="hf-desc-r-line-35" class="pill-desc">Chỉ đạo chiến lược</div></div>
+              <div data-hf-id="hf-pill-r-line-38" id="pill-r-line-38" class="info-pill"><span data-hf-id="hf-tag-r-line-38" class="pill-tag tag-right">VÔ HÌNH</span><div data-hf-id="hf-txt-r-line-38" class="pill-formula">KHÔNG THỂ NÉM</div><div data-hf-id="hf-desc-r-line-38" class="pill-desc">Chỉ là bit 0 và 1</div></div>
+              <div data-hf-id="hf-pill-r-line-39" id="pill-r-line-39" class="info-pill"><span data-hf-id="hf-tag-r-line-39" class="pill-tag tag-right">SỰ CỐ</span><div data-hf-id="hf-txt-r-line-39" class="pill-formula">CÀI LẠI / UPDATE</div><div data-hf-id="hf-desc-r-line-39" class="pill-desc">Fix bug, cập nhật bản vá</div></div>
+              <div data-hf-id="hf-pill-r-line-40" id="pill-r-line-40" class="info-pill"><span data-hf-id="hf-tag-r-line-40" class="pill-tag tag-right">CHU KỲ</span><div data-hf-id="hf-txt-r-line-40" class="pill-formula">PHIÊN BẢN (VERSION)</div><div data-hf-id="hf-desc-r-line-40" class="pill-desc">V1.0, V2.0, Nâng cấp</div></div>
+              <div data-hf-id="hf-pill-r-line-42" id="pill-r-line-42" class="info-pill"><span data-hf-id="hf-tag-r-line-42" class="pill-tag tag-right">TÓM TẮT</span><div data-hf-id="hf-txt-r-line-42" class="pill-formula">DÙNG ĐƯỢC</div><div data-hf-id="hf-desc-r-line-42" class="pill-desc">Thế giới kỹ thuật số</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-vs-badge" id="vs-badge"><span data-hf-id="hf-vs-text">VS</span></div>
+
+        <!-- middle: captions -->
+        <div data-hf-id="hf-eyebrow" id="eyebrow">ĐẠI THẮNG</div>
+        <div data-hf-id="hf-caption-box" id="caption-box">
+          <div data-hf-id="hf-line-1" class="caption-line" id="line-1"><span data-hf-id="hf-text-line-1" class="caption-line-text">ĐÂY LÀ <span class='kw'>HARDWARE</span></span></div>
+          <div data-hf-id="hf-line-2" class="caption-line" id="line-2"><span data-hf-id="hf-text-line-2" class="caption-line-text">ĐÂY LÀ <span class='kw'>SOFTWARE</span></span></div>
+          <div data-hf-id="hf-line-3" class="caption-line" id="line-3"><span data-hf-id="hf-text-line-3" class="caption-line-text">HAI THỨ TẠO NÊN <span class='kw'>MÁY TÍNH</span></span></div>
+          <div data-hf-id="hf-line-4" class="caption-line" id="line-4"><span data-hf-id="hf-text-line-4" class="caption-line-text">KHÁC NHAU <span class='kw'>HOÀN TOÀN</span></span></div>
+          <div data-hf-id="hf-line-5" class="caption-line" id="line-5"><span data-hf-id="hf-text-line-5" class="caption-line-text">HARDWARE = <span class='kw'>PHẦN CỨNG</span></span></div>
+          <div data-hf-id="hf-line-6" class="caption-line" id="line-6"><span data-hf-id="hf-text-line-6" class="caption-line-text"><span class='kw'>CƠ THỂ VẬT LÝ</span> CỦA MÁY TÍNH</span></div>
+          <div data-hf-id="hf-line-7" class="caption-line has-example" id="line-7"><span data-hf-id="hf-text-line-7" class="caption-line-text"><span class='kw'>CPU</span> = BỘ NÃO MÁY TÍNH</span></div>
+          <div data-hf-id="hf-line-8" class="caption-line has-example" id="line-8"><span data-hf-id="hf-text-line-8" class="caption-line-text"><span class='kw'>RAM</span> = BỘ NHỚ TẠM THỜI</span></div>
+          <div data-hf-id="hf-line-9" class="caption-line has-example" id="line-9"><span data-hf-id="hf-text-line-9" class="caption-line-text"><span class='kw'>SSD</span> = LƯU TRỮ LÂU DÀI</span></div>
+          <div data-hf-id="hf-line-10" class="caption-line has-example" id="line-10"><span data-hf-id="hf-text-line-10" class="caption-line-text"><span class='kw'>GPU</span> = XỬ LÝ HÌNH ẢNH</span></div>
+          <div data-hf-id="hf-line-11" class="caption-line has-example" id="line-11"><span data-hf-id="hf-text-line-11" class="caption-line-text"><span class='kw'>MÀN HÌNH</span>, PHÍM &amp; CHUỘT</span></div>
+          <div data-hf-id="hf-line-12" class="caption-line" id="line-12"><span data-hf-id="hf-text-line-12" class="caption-line-text">CỨNG, THẬT &amp; <span class='kw'>CÓ KHỐI LƯỢNG</span></span></div>
+          <div data-hf-id="hf-line-13" class="caption-line" id="line-13"><span data-hf-id="hf-text-line-13" class="caption-line-text">SOFTWARE = <span class='kw'>PHẦN MỀM</span></span></div>
+          <div data-hf-id="hf-line-14" class="caption-line" id="line-14"><span data-hf-id="hf-text-line-14" class="caption-line-text">CÂU LỆNH + <span class='kw'>CHƯƠNG TRÌNH</span></span></div>
+          <div data-hf-id="hf-line-15" class="caption-line" id="line-15"><span data-hf-id="hf-text-line-15" class="caption-line-text">SOFTWARE = <span class='kw'>LINH HỒN</span></span></div>
+          <div data-hf-id="hf-line-16" class="caption-line has-example" id="line-16"><span data-hf-id="hf-text-line-16" class="caption-line-text"><span class='kw'>WINDOWS</span> = HỆ ĐIỀU HÀNH</span></div>
+          <div data-hf-id="hf-line-17" class="caption-line has-example" id="line-17"><span data-hf-id="hf-text-line-17" class="caption-line-text"><span class='kw'>CHROME</span> = LƯỚT WEB &amp; TRA CỨU</span></div>
+          <div data-hf-id="hf-line-18" class="caption-line has-example" id="line-18"><span data-hf-id="hf-text-line-18" class="caption-line-text"><span class='kw'>WORD</span> = SOẠN THẢO VĂN BẢN</span></div>
+          <div data-hf-id="hf-line-19" class="caption-line has-example" id="line-19"><span data-hf-id="hf-text-line-19" class="caption-line-text"><span class='kw'>PHOTOSHOP</span> = ĐỒ HỌA &amp; ẢNH</span></div>
+          <div data-hf-id="hf-line-20" class="caption-line has-example" id="line-20"><span data-hf-id="hf-text-line-20" class="caption-line-text"><span class='kw'>GAME</span> CŨNG LÀ SOFTWARE</span></div>
+          <div data-hf-id="hf-line-21" class="caption-line has-example" id="line-21"><span data-hf-id="hf-text-line-21" class="caption-line-text">ZALO, SPOTIFY, <span class='kw'>CHATGPT</span></span></div>
+          <div data-hf-id="hf-line-22" class="caption-line" id="line-22"><span data-hf-id="hf-text-line-22" class="caption-line-text">MỀM, VÔ HÌNH, <span class='kw'>ĐIỀU KHIỂN TẤT CẢ</span></span></div>
+          <div data-hf-id="hf-line-23" class="caption-line" id="line-23"><span data-hf-id="hf-text-line-23" class="caption-line-text">MỐI QUAN HỆ <span class='kw'>THẾ NÀO?</span></span></div>
+          <div data-hf-id="hf-line-24" class="caption-line" id="line-24"><span data-hf-id="hf-text-line-24" class="caption-line-text">HW KHÔNG CHẠY <span class='kw'>NẾU THIẾU SW</span></span></div>
+          <div data-hf-id="hf-line-25" class="caption-line" id="line-25"><span data-hf-id="hf-text-line-25" class="caption-line-text">CPU MẠNH MẤY <span class='kw'>CŨNG VÔ DỤNG</span></span></div>
+          <div data-hf-id="hf-line-26" class="caption-line" id="line-26"><span data-hf-id="hf-text-line-26" class="caption-line-text">SW KHÔNG TỒN TẠI <span class='kw'>NẾU THIẾU HW</span></span></div>
+          <div data-hf-id="hf-line-27" class="caption-line" id="line-27"><span data-hf-id="hf-text-line-27" class="caption-line-text">PHOTOSHOP <span class='kw'>KHÔNG CÀI LÊN GIẤY</span></span></div>
+          <div data-hf-id="hf-line-28" class="caption-line" id="line-28"><span data-hf-id="hf-text-line-28" class="caption-line-text">NHƯ <span class='kw'>XE VÀ XĂNG</span>, BÚT VÀ MỰC</span></div>
+          <div data-hf-id="hf-line-29" class="caption-line" id="line-29"><span data-hf-id="hf-text-line-29" class="caption-line-text">HW CÀNG MẠNH → <span class='kw'>SW CÀNG MƯỢT</span></span></div>
+          <div data-hf-id="hf-line-30" class="caption-line" id="line-30"><span data-hf-id="hf-text-line-30" class="caption-line-text">SW TỐI ƯU → <span class='kw'>HW HẾT SỨC MẠNH</span></span></div>
+          <div data-hf-id="hf-line-31" class="caption-line has-example" id="line-31"><span data-hf-id="hf-text-line-31" class="caption-line-text">TƯỞNG TƯỢNG BẠN <span class='kw'>MỞ MỘT GAME</span></span></div>
+          <div data-hf-id="hf-line-32" class="caption-line has-example" id="line-32"><span data-hf-id="hf-text-line-32" class="caption-line-text">BẤM PLAY → <span class='kw'>HARDWARE CHẠY</span></span></div>
+          <div data-hf-id="hf-line-33" class="caption-line has-example" id="line-33"><span data-hf-id="hf-text-line-33" class="caption-line-text"><span class='kw'>CPU + GPU + RAM + SSD</span></span></div>
+          <div data-hf-id="hf-line-34" class="caption-line has-example" id="line-34"><span data-hf-id="hf-text-line-34" class="caption-line-text">GAME = <span class='kw'>SOFTWARE RA LỆNH</span></span></div>
+          <div data-hf-id="hf-line-35" class="caption-line" id="line-35"><span data-hf-id="hf-text-line-35" class="caption-line-text">HW = CHÂN TAY | SW = <span class='kw'>BỘ NÃO</span></span></div>
+          <div data-hf-id="hf-line-36" class="caption-line" id="line-36"><span data-hf-id="hf-text-line-36" class="caption-line-text">THIẾU 1 TRONG 2 = <span class='kw'>SỤP ĐỔ</span></span></div>
+          <div data-hf-id="hf-line-37" class="caption-line" id="line-37"><span data-hf-id="hf-text-line-37" class="caption-line-text">HW = THỨ BẠN <span class='kw'>NÉM VÀO TƯỜNG</span></span></div>
+          <div data-hf-id="hf-line-38" class="caption-line" id="line-38"><span data-hf-id="hf-text-line-38" class="caption-line-text">SW = <span class='kw'>DỮ LIỆU &amp; DÒNG LỆNH</span></span></div>
+          <div data-hf-id="hf-line-39" class="caption-line" id="line-39"><span data-hf-id="hf-text-line-39" class="caption-line-text">HW = <span class='kw'>MUA MỚI</span> | SW = <span class='kw'>CÀI LẠI</span></span></div>
+          <div data-hf-id="hf-line-40" class="caption-line" id="line-40"><span data-hf-id="hf-text-line-40" class="caption-line-text">HW = <span class='kw'>TUỔI THỌ</span> | SW = <span class='kw'>PHIÊN BẢN</span></span></div>
+          <div data-hf-id="hf-line-41" class="caption-line" id="line-41"><span data-hf-id="hf-text-line-41" class="caption-line-text">HARDWARE = <span class='kw'>CÁI BẠN CHẠM ĐƯỢC</span></span></div>
+          <div data-hf-id="hf-line-42" class="caption-line" id="line-42"><span data-hf-id="hf-text-line-42" class="caption-line-text">SOFTWARE = <span class='kw'>KHÔNG THỂ CHẠM VÀO</span></span></div>
+          <div data-hf-id="hf-line-43" class="caption-line" id="line-43"><span data-hf-id="hf-text-line-43" class="caption-line-text">CẢ HAI ĐỀU <span class='kw'>KHÔNG THỂ THIẾU</span></span></div>
+          <div data-hf-id="hf-line-44" class="caption-line" id="line-44"><span data-hf-id="hf-text-line-44" class="caption-line-text">NỀN TẢNG CỦA <span class='kw'>CÔNG NGHỆ</span></span></div>
+          <div data-hf-id="hf-line-45" class="caption-line" id="line-45"><span data-hf-id="hf-text-line-45" class="caption-line-text"><span class='kw'>HẸN GẶP LẠI</span> Ở VIDEO TIẾP THEO!</span></div>
+          <div data-hf-id="hf-example-deck" id="example-deck">
+          <img data-hf-id="hf-ex-hw-cpu" id="ex-hw-cpu" class="example-img" src="assets/examples/hardware/ex_hw_cpu.png" alt="CPU" />
+          <img data-hf-id="hf-ex-hw-ram" id="ex-hw-ram" class="example-img" src="assets/examples/hardware/ex_hw_ram.png" alt="RAM" />
+          <img data-hf-id="hf-ex-hw-ssd" id="ex-hw-ssd" class="example-img" src="assets/examples/hardware/ex_hw_ssd.png" alt="SSD" />
+          <img data-hf-id="hf-ex-hw-gpu" id="ex-hw-gpu" class="example-img" src="assets/examples/hardware/ex_hw_gpu.png" alt="GPU" />
+          <img data-hf-id="hf-ex-hw-monitor" id="ex-hw-monitor" class="example-img" src="assets/examples/hardware/ex_hw_monitor.png" alt="Monitor" />
+          <img data-hf-id="hf-ex-hw-keyboard" id="ex-hw-keyboard" class="example-img" src="assets/examples/hardware/ex_hw_keyboard.png" alt="Keyboard" />
+          <img data-hf-id="hf-ex-hw-mainboard" id="ex-hw-mainboard" class="example-img" src="assets/examples/hardware/ex_hw_mainboard.png" alt="Mainboard" />
+          <img data-hf-id="hf-ex-sw-windows" id="ex-sw-windows" class="example-img" src="assets/examples/software/ex_sw_windows.png" alt="Windows" />
+          <img data-hf-id="hf-ex-sw-chrome" id="ex-sw-chrome" class="example-img" src="assets/examples/software/ex_sw_chrome.png" alt="Chrome" />
+          <img data-hf-id="hf-ex-sw-word" id="ex-sw-word" class="example-img" src="assets/examples/software/ex_sw_word.png" alt="Word" />
+          <img data-hf-id="hf-ex-sw-photoshop" id="ex-sw-photoshop" class="example-img" src="assets/examples/software/ex_sw_photoshop.png" alt="Photoshop" />
+          <img data-hf-id="hf-ex-sw-game" id="ex-sw-game" class="example-img" src="assets/examples/software/ex_sw_game.png" alt="Game" />
+          <img data-hf-id="hf-ex-sw-zalo" id="ex-sw-zalo" class="example-img" src="assets/examples/software/ex_sw_zalo.png" alt="Zalo" />
+          <img data-hf-id="hf-ex-sw-spotify" id="ex-sw-spotify" class="example-img" src="assets/examples/software/ex_sw_spotify.png" alt="Spotify" />
+          <img data-hf-id="hf-ex-sw-driver" id="ex-sw-driver" class="example-img" src="assets/examples/software/ex_sw_driver.png" alt="Driver" />
+          </div>
+        </div>
+
+        <!-- bottom: Quby host avatar (6 poses) -->
+        <div data-hf-id="hf-avatar-host" id="avatar-host">
+          <div data-hf-id="hf-avatar-inner" id="avatar-inner">
+            <img data-hf-id="hf-img-neutral" id="avatar-neutral" class="avatar-img" src="assets/quby_neutral.png" alt="Quby Neutral" />
+            <img data-hf-id="hf-img-point-left" id="avatar-point-left" class="avatar-img" src="assets/quby_point_left.png" alt="Quby Point Left" />
+            <img data-hf-id="hf-img-point-right" id="avatar-point-right" class="avatar-img" src="assets/quby_point_right.png" alt="Quby Point Right" />
+            <img data-hf-id="hf-img-point-down" id="avatar-point-down" class="avatar-img" src="assets/quby_point_down.png" alt="Quby Point Down" />
+            <img data-hf-id="hf-img-shrug" id="avatar-shrug" class="avatar-img" src="assets/quby_shrug.png" alt="Quby Shrug" />
+            <img data-hf-id="hf-img-nod" id="avatar-nod" class="avatar-img" src="assets/quby_nod.png" alt="Quby Nod" />
+          </div>
+        </div>
+      </section>
+
+      <!-- narration: 45 audio clips -->
+      <audio data-hf-id="hf-vo-line-1" id="vo-line-1" src="assets/vo/line-1.mp3" data-start="0.55" data-duration="2.18" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-2" id="vo-line-2" src="assets/vo/line-2.mp3" data-start="3.11" data-duration="2.11" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-3" id="vo-line-3" src="assets/vo/line-3.mp3" data-start="5.6" data-duration="3.53" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-4" id="vo-line-4" src="assets/vo/line-4.mp3" data-start="9.51" data-duration="4.51" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-5" id="vo-line-5" src="assets/vo/line-5.mp3" data-start="14.4" data-duration="6.46" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-6" id="vo-line-6" src="assets/vo/line-6.mp3" data-start="21.24" data-duration="6.5" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-7" id="vo-line-7" src="assets/vo/line-7.mp3" data-start="28.12" data-duration="7.68" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-8" id="vo-line-8" src="assets/vo/line-8.mp3" data-start="36.18" data-duration="6.84" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-9" id="vo-line-9" src="assets/vo/line-9.mp3" data-start="43.4" data-duration="8.42" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-10" id="vo-line-10" src="assets/vo/line-10.mp3" data-start="52.2" data-duration="5.93" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-11" id="vo-line-11" src="assets/vo/line-11.mp3" data-start="58.51" data-duration="5.57" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-12" id="vo-line-12" src="assets/vo/line-12.mp3" data-start="64.46" data-duration="5.45" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-13" id="vo-line-13" src="assets/vo/line-13.mp3" data-start="70.29" data-duration="5.11" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-14" id="vo-line-14" src="assets/vo/line-14.mp3" data-start="75.78" data-duration="4.3" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-15" id="vo-line-15" src="assets/vo/line-15.mp3" data-start="80.46" data-duration="5.33" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-16" id="vo-line-16" src="assets/vo/line-16.mp3" data-start="86.17" data-duration="5.88" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-17" id="vo-line-17" src="assets/vo/line-17.mp3" data-start="92.43" data-duration="5.88" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-18" id="vo-line-18" src="assets/vo/line-18.mp3" data-start="98.69" data-duration="6.05" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-19" id="vo-line-19" src="assets/vo/line-19.mp3" data-start="105.12" data-duration="4.78" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-20" id="vo-line-20" src="assets/vo/line-20.mp3" data-start="110.28" data-duration="6.82" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-21" id="vo-line-21" src="assets/vo/line-21.mp3" data-start="117.48" data-duration="5.54" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-22" id="vo-line-22" src="assets/vo/line-22.mp3" data-start="123.4" data-duration="3.77" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-23" id="vo-line-23" src="assets/vo/line-23.mp3" data-start="127.55" data-duration="3.65" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-24" id="vo-line-24" src="assets/vo/line-24.mp3" data-start="131.58" data-duration="3.19" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-25" id="vo-line-25" src="assets/vo/line-25.mp3" data-start="135.15" data-duration="4.39" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-26" id="vo-line-26" src="assets/vo/line-26.mp3" data-start="139.92" data-duration="4.32" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-27" id="vo-line-27" src="assets/vo/line-27.mp3" data-start="144.62" data-duration="4.03" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-28" id="vo-line-28" src="assets/vo/line-28.mp3" data-start="149.03" data-duration="6.29" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-29" id="vo-line-29" src="assets/vo/line-29.mp3" data-start="155.7" data-duration="3.58" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-30" id="vo-line-30" src="assets/vo/line-30.mp3" data-start="159.66" data-duration="4.32" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-31" id="vo-line-31" src="assets/vo/line-31.mp3" data-start="164.36" data-duration="4.85" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-32" id="vo-line-32" src="assets/vo/line-32.mp3" data-start="169.59" data-duration="3.82" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-33" id="vo-line-33" src="assets/vo/line-33.mp3" data-start="173.79" data-duration="8.81" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-34" id="vo-line-34" src="assets/vo/line-34.mp3" data-start="182.98" data-duration="5.35" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-35" id="vo-line-35" src="assets/vo/line-35.mp3" data-start="188.71" data-duration="4.9" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-36" id="vo-line-36" src="assets/vo/line-36.mp3" data-start="193.99" data-duration="3.26" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-37" id="vo-line-37" src="assets/vo/line-37.mp3" data-start="197.63" data-duration="4.32" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-38" id="vo-line-38" src="assets/vo/line-38.mp3" data-start="202.33" data-duration="6.07" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-39" id="vo-line-39" src="assets/vo/line-39.mp3" data-start="208.78" data-duration="5.18" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-40" id="vo-line-40" src="assets/vo/line-40.mp3" data-start="214.34" data-duration="4.46" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-41" id="vo-line-41" src="assets/vo/line-41.mp3" data-start="219.18" data-duration="4.08" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-42" id="vo-line-42" src="assets/vo/line-42.mp3" data-start="223.64" data-duration="4.2" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-43" id="vo-line-43" src="assets/vo/line-43.mp3" data-start="228.22" data-duration="3.74" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-44" id="vo-line-44" src="assets/vo/line-44.mp3" data-start="232.34" data-duration="4.15" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-line-45" id="vo-line-45" src="assets/vo/line-45.mp3" data-start="236.87" data-duration="2.83" data-track-index="20"></audio>
+    </div>
+
+    <script>
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Initial state setup at t=0
+      tl.set("#card-left", { x: -140, opacity: 0 }, 0);
+      tl.set("#card-right", { x: 140, opacity: 0 }, 0);
+      tl.set("#vs-badge", { scale: 0, opacity: 0 }, 0);
+      tl.set("#caption-box", { y: 30, opacity: 0 }, 0);
+      tl.set("#eyebrow", { opacity: 0 }, 0);
+      tl.set("#avatar-host", { y: 80, opacity: 0 }, 0);
+      tl.set(".info-pill", { opacity: 0, scale: 0.9 }, 0);
+      tl.set("#pill-l-default", { opacity: 1, scale: 1 }, 0);
+      tl.set("#pill-r-default", { opacity: 1, scale: 1 }, 0);
+      tl.set(".caption-line", { opacity: 0, y: 15 }, 0);
+      tl.set(".example-img", { display: "none", opacity: 0, scale: 0.85 }, 0);
+      tl.set(".avatar-img", { opacity: 0 }, 0);
+      tl.set("#avatar-neutral", { opacity: 1 }, 0);
+
+      // Scene entrance animation
+      tl.to("#card-left, #card-right", { x: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 0.05);
+      tl.to("#vs-badge", { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.8)" }, 0.15);
+      tl.to("#caption-box", { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, 0.2);
+      tl.to("#eyebrow", { opacity: 1, duration: 0.3 }, 0.25);
+      tl.to("#avatar-host", { y: 0, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 0.2);
+      // line-1 (0.55s -> 2.73s)
+      tl.to("#line-1", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 0.55);
+      tl.to("#line-1", { opacity: 0, duration: 0.2, overwrite: "auto" }, 2.83);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 0.55);
+      tl.to("#avatar-point-left", { opacity: 1, duration: 0.15, overwrite: "auto" }, 0.55);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.09, yoyo: true, repeat: 1, ease: "sine.inOut" }, 0.55);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 0.55);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 0.55);
+      tl.to("#pill-l-default", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 0.55);
+      tl.to("#pill-l-line-1", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 0.6000000000000001);
+      // line-2 (3.11s -> 5.22s)
+      tl.to("#line-2", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 3.11);
+      tl.to("#line-2", { opacity: 0, duration: 0.2, overwrite: "auto" }, 5.319999999999999);
+      tl.to("#avatar-point-left", { opacity: 0, duration: 0.15, overwrite: "auto" }, 3.11);
+      tl.to("#avatar-point-right", { opacity: 1, duration: 0.15, overwrite: "auto" }, 3.11);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.05, yoyo: true, repeat: 1, ease: "sine.inOut" }, 3.11);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 3.11);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 3.11);
+      tl.to("#pill-r-default", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 3.11);
+      tl.to("#pill-r-line-2", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 3.1599999999999997);
+      // line-3 (5.6s -> 9.13s)
+      tl.to("#line-3", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 5.6);
+      tl.to("#line-3", { opacity: 0, duration: 0.2, overwrite: "auto" }, 9.23);
+      tl.to("#avatar-point-right", { opacity: 0, duration: 0.15, overwrite: "auto" }, 5.6);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 5.6);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.76, yoyo: true, repeat: 1, ease: "sine.inOut" }, 5.6);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 5.6);
+      // line-4 (9.51s -> 14.02s)
+      tl.to("#line-4", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 9.51);
+      tl.to("#line-4", { opacity: 0, duration: 0.2, overwrite: "auto" }, 14.12);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 9.51);
+      tl.to("#avatar-shrug", { opacity: 1, duration: 0.15, overwrite: "auto" }, 9.51);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, 9.51);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 9.51);
+      // line-5 (14.4s -> 20.86s)
+      tl.to("#line-5", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 14.4);
+      tl.to("#line-5", { opacity: 0, duration: 0.2, overwrite: "auto" }, 20.96);
+      tl.to("#avatar-shrug", { opacity: 0, duration: 0.15, overwrite: "auto" }, 14.4);
+      tl.to("#avatar-point-left", { opacity: 1, duration: 0.15, overwrite: "auto" }, 14.4);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 3.23, yoyo: true, repeat: 1, ease: "sine.inOut" }, 14.4);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 14.4);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 14.4);
+      tl.to("#pill-l-line-1", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 14.4);
+      tl.to("#pill-l-line-5", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 14.450000000000001);
+      // line-6 (21.24s -> 27.74s)
+      tl.to("#line-6", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 21.24);
+      tl.to("#line-6", { opacity: 0, duration: 0.2, overwrite: "auto" }, 27.84);
+      tl.to("#avatar-point-left", { opacity: 0, duration: 0.15, overwrite: "auto" }, 21.24);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 21.24);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 3.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, 21.24);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 21.24);
+      tl.to("#pill-l-line-5", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 21.24);
+      tl.to("#pill-l-line-6", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 21.29);
+      // line-7 (28.12s -> 35.8s)
+      tl.to("#line-7", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 28.12);
+      tl.to("#line-7", { opacity: 0, duration: 0.2, overwrite: "auto" }, 35.9);
+      tl.set("#ex-hw-cpu", { display: "block", width: 175, height: 175 }, 28.12);
+      tl.fromTo("#ex-hw-cpu", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 28.2);
+      tl.to("#ex-hw-cpu", { opacity: 0, duration: 0.2, overwrite: "auto" }, 35.9);
+      tl.set("#ex-hw-cpu", { display: "none" }, 36.12);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 28.12);
+      tl.to("#avatar-point-left", { opacity: 1, duration: 0.15, overwrite: "auto" }, 28.12);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 3.84, yoyo: true, repeat: 1, ease: "sine.inOut" }, 28.12);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 28.12);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 28.12);
+      tl.to("#pill-l-line-6", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 28.12);
+      tl.to("#pill-l-line-7", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 28.17);
+      // line-8 (36.18s -> 43.02s)
+      tl.to("#line-8", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 36.18);
+      tl.to("#line-8", { opacity: 0, duration: 0.2, overwrite: "auto" }, 43.120000000000005);
+      tl.set("#ex-hw-ram", { display: "block", width: 175, height: 175 }, 36.18);
+      tl.fromTo("#ex-hw-ram", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 36.26);
+      tl.to("#ex-hw-ram", { opacity: 0, duration: 0.2, overwrite: "auto" }, 43.120000000000005);
+      tl.set("#ex-hw-ram", { display: "none" }, 43.34);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 3.42, yoyo: true, repeat: 1, ease: "sine.inOut" }, 36.18);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 36.18);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 36.18);
+      tl.to("#pill-l-line-7", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 36.18);
+      tl.to("#pill-l-line-8", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 36.23);
+      // line-9 (43.4s -> 51.82s)
+      tl.to("#line-9", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 43.4);
+      tl.to("#line-9", { opacity: 0, duration: 0.2, overwrite: "auto" }, 51.92);
+      tl.set("#ex-hw-ssd", { display: "block", width: 175, height: 175 }, 43.4);
+      tl.fromTo("#ex-hw-ssd", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 43.48);
+      tl.to("#ex-hw-ssd", { opacity: 0, duration: 0.2, overwrite: "auto" }, 51.92);
+      tl.set("#ex-hw-ssd", { display: "none" }, 52.14);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 4.21, yoyo: true, repeat: 1, ease: "sine.inOut" }, 43.4);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 43.4);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 43.4);
+      tl.to("#pill-l-line-8", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 43.4);
+      tl.to("#pill-l-line-9", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 43.449999999999996);
+      // line-10 (52.2s -> 58.13s)
+      tl.to("#line-10", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 52.2);
+      tl.to("#line-10", { opacity: 0, duration: 0.2, overwrite: "auto" }, 58.230000000000004);
+      tl.set("#ex-hw-gpu", { display: "block", width: 175, height: 175 }, 52.2);
+      tl.fromTo("#ex-hw-gpu", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 52.28);
+      tl.to("#ex-hw-gpu", { opacity: 0, duration: 0.2, overwrite: "auto" }, 58.230000000000004);
+      tl.set("#ex-hw-gpu", { display: "none" }, 58.45);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.96, yoyo: true, repeat: 1, ease: "sine.inOut" }, 52.2);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 52.2);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 52.2);
+      tl.to("#pill-l-line-9", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 52.2);
+      tl.to("#pill-l-line-10", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 52.25);
+      // line-11 (58.51s -> 64.08s)
+      tl.to("#line-11", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 58.51);
+      tl.to("#line-11", { opacity: 0, duration: 0.2, overwrite: "auto" }, 64.17999999999999);
+      tl.set("#ex-hw-monitor, #ex-hw-keyboard", { display: "block", width: 145, height: 145 }, 58.51);
+      tl.fromTo("#ex-hw-monitor, #ex-hw-keyboard", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 58.589999999999996);
+      tl.to("#ex-hw-monitor, #ex-hw-keyboard", { opacity: 0, duration: 0.2, overwrite: "auto" }, 64.17999999999999);
+      tl.set("#ex-hw-monitor, #ex-hw-keyboard", { display: "none" }, 64.39999999999999);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.79, yoyo: true, repeat: 1, ease: "sine.inOut" }, 58.51);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 58.51);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 58.51);
+      tl.to("#pill-l-line-10", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 58.51);
+      tl.to("#pill-l-line-11", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 58.559999999999995);
+      // line-12 (64.46s -> 69.91s)
+      tl.to("#line-12", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 64.46);
+      tl.to("#line-12", { opacity: 0, duration: 0.2, overwrite: "auto" }, 70.00999999999999);
+      tl.to("#avatar-point-left", { opacity: 0, duration: 0.15, overwrite: "auto" }, 64.46);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 64.46);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.73, yoyo: true, repeat: 1, ease: "sine.inOut" }, 64.46);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 64.46);
+      tl.to("#pill-l-line-11", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 64.46);
+      tl.to("#pill-l-line-12", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 64.50999999999999);
+      // line-13 (70.29s -> 75.4s)
+      tl.to("#line-13", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 70.29);
+      tl.to("#line-13", { opacity: 0, duration: 0.2, overwrite: "auto" }, 75.5);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 70.29);
+      tl.to("#avatar-point-right", { opacity: 1, duration: 0.15, overwrite: "auto" }, 70.29);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.56, yoyo: true, repeat: 1, ease: "sine.inOut" }, 70.29);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 70.29);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 70.29);
+      tl.to("#pill-r-line-2", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 70.29);
+      tl.to("#pill-r-line-13", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 70.34);
+      // line-14 (75.78s -> 80.08s)
+      tl.to("#line-14", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 75.78);
+      tl.to("#line-14", { opacity: 0, duration: 0.2, overwrite: "auto" }, 80.17999999999999);
+      tl.to("#avatar-point-right", { opacity: 0, duration: 0.15, overwrite: "auto" }, 75.78);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 75.78);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.15, yoyo: true, repeat: 1, ease: "sine.inOut" }, 75.78);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 75.78);
+      tl.to("#pill-r-line-13", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 75.78);
+      tl.to("#pill-r-line-14", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 75.83);
+      // line-15 (80.46s -> 85.79s)
+      tl.to("#line-15", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 80.46);
+      tl.to("#line-15", { opacity: 0, duration: 0.2, overwrite: "auto" }, 85.89);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 80.46);
+      tl.to("#avatar-point-right", { opacity: 1, duration: 0.15, overwrite: "auto" }, 80.46);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.67, yoyo: true, repeat: 1, ease: "sine.inOut" }, 80.46);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 80.46);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 80.46);
+      tl.to("#pill-r-line-14", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 80.46);
+      tl.to("#pill-r-line-15", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 80.50999999999999);
+      // line-16 (86.17s -> 92.05s)
+      tl.to("#line-16", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 86.17);
+      tl.to("#line-16", { opacity: 0, duration: 0.2, overwrite: "auto" }, 92.14999999999999);
+      tl.set("#ex-sw-windows", { display: "block", width: 175, height: 175 }, 86.17);
+      tl.fromTo("#ex-sw-windows", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 86.25);
+      tl.to("#ex-sw-windows", { opacity: 0, duration: 0.2, overwrite: "auto" }, 92.14999999999999);
+      tl.set("#ex-sw-windows", { display: "none" }, 92.36999999999999);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.94, yoyo: true, repeat: 1, ease: "sine.inOut" }, 86.17);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 86.17);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 86.17);
+      tl.to("#pill-r-line-15", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 86.17);
+      tl.to("#pill-r-line-16", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 86.22);
+      // line-17 (92.43s -> 98.31s)
+      tl.to("#line-17", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 92.43);
+      tl.to("#line-17", { opacity: 0, duration: 0.2, overwrite: "auto" }, 98.41);
+      tl.set("#ex-sw-chrome", { display: "block", width: 175, height: 175 }, 92.43);
+      tl.fromTo("#ex-sw-chrome", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 92.51);
+      tl.to("#ex-sw-chrome", { opacity: 0, duration: 0.2, overwrite: "auto" }, 98.41);
+      tl.set("#ex-sw-chrome", { display: "none" }, 98.63);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.94, yoyo: true, repeat: 1, ease: "sine.inOut" }, 92.43);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 92.43);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 92.43);
+      tl.to("#pill-r-line-16", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 92.43);
+      tl.to("#pill-r-line-17", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 92.48);
+      // line-18 (98.69s -> 104.74s)
+      tl.to("#line-18", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 98.69);
+      tl.to("#line-18", { opacity: 0, duration: 0.2, overwrite: "auto" }, 104.83999999999999);
+      tl.set("#ex-sw-word", { display: "block", width: 175, height: 175 }, 98.69);
+      tl.fromTo("#ex-sw-word", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 98.77);
+      tl.to("#ex-sw-word", { opacity: 0, duration: 0.2, overwrite: "auto" }, 104.83999999999999);
+      tl.set("#ex-sw-word", { display: "none" }, 105.05999999999999);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 3.02, yoyo: true, repeat: 1, ease: "sine.inOut" }, 98.69);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 98.69);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 98.69);
+      tl.to("#pill-r-line-17", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 98.69);
+      tl.to("#pill-r-line-18", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 98.74);
+      // line-19 (105.12s -> 109.9s)
+      tl.to("#line-19", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 105.12);
+      tl.to("#line-19", { opacity: 0, duration: 0.2, overwrite: "auto" }, 110);
+      tl.set("#ex-sw-photoshop", { display: "block", width: 175, height: 175 }, 105.12);
+      tl.fromTo("#ex-sw-photoshop", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 105.2);
+      tl.to("#ex-sw-photoshop", { opacity: 0, duration: 0.2, overwrite: "auto" }, 110);
+      tl.set("#ex-sw-photoshop", { display: "none" }, 110.22);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.39, yoyo: true, repeat: 1, ease: "sine.inOut" }, 105.12);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 105.12);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 105.12);
+      tl.to("#pill-r-line-18", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 105.12);
+      tl.to("#pill-r-line-19", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 105.17);
+      // line-20 (110.28s -> 117.1s)
+      tl.to("#line-20", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 110.28);
+      tl.to("#line-20", { opacity: 0, duration: 0.2, overwrite: "auto" }, 117.19999999999999);
+      tl.set("#ex-sw-game", { display: "block", width: 175, height: 175 }, 110.28);
+      tl.fromTo("#ex-sw-game", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 110.36);
+      tl.to("#ex-sw-game", { opacity: 0, duration: 0.2, overwrite: "auto" }, 117.19999999999999);
+      tl.set("#ex-sw-game", { display: "none" }, 117.41999999999999);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 3.41, yoyo: true, repeat: 1, ease: "sine.inOut" }, 110.28);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 110.28);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 110.28);
+      tl.to("#pill-r-line-19", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 110.28);
+      tl.to("#pill-r-line-20", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 110.33);
+      // line-21 (117.48s -> 123.02s)
+      tl.to("#line-21", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 117.48);
+      tl.to("#line-21", { opacity: 0, duration: 0.2, overwrite: "auto" }, 123.11999999999999);
+      tl.set("#ex-sw-zalo, #ex-sw-spotify", { display: "block", width: 145, height: 145 }, 117.48);
+      tl.fromTo("#ex-sw-zalo, #ex-sw-spotify", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 117.56);
+      tl.to("#ex-sw-zalo, #ex-sw-spotify", { opacity: 0, duration: 0.2, overwrite: "auto" }, 123.11999999999999);
+      tl.set("#ex-sw-zalo, #ex-sw-spotify", { display: "none" }, 123.33999999999999);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.77, yoyo: true, repeat: 1, ease: "sine.inOut" }, 117.48);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 117.48);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 117.48);
+      tl.to("#pill-r-line-20", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 117.48);
+      tl.to("#pill-r-line-21", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 117.53);
+      // line-22 (123.4s -> 127.17s)
+      tl.to("#line-22", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 123.4);
+      tl.to("#line-22", { opacity: 0, duration: 0.2, overwrite: "auto" }, 127.27);
+      tl.to("#avatar-point-right", { opacity: 0, duration: 0.15, overwrite: "auto" }, 123.4);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 123.4);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.89, yoyo: true, repeat: 1, ease: "sine.inOut" }, 123.4);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 123.4);
+      tl.to("#pill-r-line-21", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 123.4);
+      tl.to("#pill-r-line-22", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 123.45);
+      // line-23 (127.55s -> 131.2s)
+      tl.to("#line-23", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 127.55);
+      tl.to("#line-23", { opacity: 0, duration: 0.2, overwrite: "auto" }, 131.29999999999998);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 127.55);
+      tl.to("#avatar-shrug", { opacity: 1, duration: 0.15, overwrite: "auto" }, 127.55);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.82, yoyo: true, repeat: 1, ease: "sine.inOut" }, 127.55);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 127.55);
+      // line-24 (131.58s -> 134.77s)
+      tl.to("#line-24", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 131.58);
+      tl.to("#line-24", { opacity: 0, duration: 0.2, overwrite: "auto" }, 134.87);
+      tl.to("#avatar-shrug", { opacity: 0, duration: 0.15, overwrite: "auto" }, 131.58);
+      tl.to("#avatar-point-left", { opacity: 1, duration: 0.15, overwrite: "auto" }, 131.58);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.59, yoyo: true, repeat: 1, ease: "sine.inOut" }, 131.58);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 131.58);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 131.58);
+      tl.to("#pill-l-line-12", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 131.58);
+      tl.to("#pill-l-line-24", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 131.63000000000002);
+      // line-25 (135.15s -> 139.54s)
+      tl.to("#line-25", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 135.15);
+      tl.to("#line-25", { opacity: 0, duration: 0.2, overwrite: "auto" }, 139.64);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.19, yoyo: true, repeat: 1, ease: "sine.inOut" }, 135.15);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 135.15);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 135.15);
+      tl.to("#pill-l-line-24", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 135.15);
+      tl.to("#pill-l-line-25", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 135.20000000000002);
+      // line-26 (139.92s -> 144.24s)
+      tl.to("#line-26", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 139.92);
+      tl.to("#line-26", { opacity: 0, duration: 0.2, overwrite: "auto" }, 144.34);
+      tl.to("#avatar-point-left", { opacity: 0, duration: 0.15, overwrite: "auto" }, 139.92);
+      tl.to("#avatar-point-right", { opacity: 1, duration: 0.15, overwrite: "auto" }, 139.92);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.16, yoyo: true, repeat: 1, ease: "sine.inOut" }, 139.92);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 139.92);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 139.92);
+      tl.to("#pill-r-line-22", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 139.92);
+      tl.to("#pill-r-line-26", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 139.97);
+      // line-27 (144.62s -> 148.65s)
+      tl.to("#line-27", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 144.62);
+      tl.to("#line-27", { opacity: 0, duration: 0.2, overwrite: "auto" }, 148.75);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.02, yoyo: true, repeat: 1, ease: "sine.inOut" }, 144.62);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 144.62);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 144.62);
+      tl.to("#pill-r-line-26", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 144.62);
+      tl.to("#pill-r-line-27", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 144.67000000000002);
+      // line-28 (149.03s -> 155.32s)
+      tl.to("#line-28", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 149.03);
+      tl.to("#line-28", { opacity: 0, duration: 0.2, overwrite: "auto" }, 155.42);
+      tl.to("#avatar-point-right", { opacity: 0, duration: 0.15, overwrite: "auto" }, 149.03);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 149.03);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 3.15, yoyo: true, repeat: 1, ease: "sine.inOut" }, 149.03);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 149.03);
+      // line-29 (155.7s -> 159.28s)
+      tl.to("#line-29", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 155.7);
+      tl.to("#line-29", { opacity: 0, duration: 0.2, overwrite: "auto" }, 159.38);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 155.7);
+      tl.to("#avatar-point-left", { opacity: 1, duration: 0.15, overwrite: "auto" }, 155.7);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.79, yoyo: true, repeat: 1, ease: "sine.inOut" }, 155.7);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 155.7);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 155.7);
+      tl.to("#pill-l-line-25", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 155.7);
+      tl.to("#pill-l-line-29", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 155.75);
+      // line-30 (159.66s -> 163.98s)
+      tl.to("#line-30", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 159.66);
+      tl.to("#line-30", { opacity: 0, duration: 0.2, overwrite: "auto" }, 164.07999999999998);
+      tl.to("#avatar-point-left", { opacity: 0, duration: 0.15, overwrite: "auto" }, 159.66);
+      tl.to("#avatar-point-right", { opacity: 1, duration: 0.15, overwrite: "auto" }, 159.66);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.16, yoyo: true, repeat: 1, ease: "sine.inOut" }, 159.66);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 159.66);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 159.66);
+      tl.to("#pill-r-line-27", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 159.66);
+      tl.to("#pill-r-line-30", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 159.71);
+      // line-31 (164.36s -> 169.21s)
+      tl.to("#line-31", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 164.36);
+      tl.to("#line-31", { opacity: 0, duration: 0.2, overwrite: "auto" }, 169.31);
+      tl.set("#ex-sw-game", { display: "block", width: 175, height: 175 }, 164.36);
+      tl.fromTo("#ex-sw-game", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 164.44000000000003);
+      tl.to("#ex-sw-game", { opacity: 0, duration: 0.2, overwrite: "auto" }, 169.31);
+      tl.set("#ex-sw-game", { display: "none" }, 169.53);
+      tl.to("#avatar-point-right", { opacity: 0, duration: 0.15, overwrite: "auto" }, 164.36);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 164.36);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.42, yoyo: true, repeat: 1, ease: "sine.inOut" }, 164.36);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 164.36);
+      // line-32 (169.59s -> 173.41s)
+      tl.to("#line-32", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 169.59);
+      tl.to("#line-32", { opacity: 0, duration: 0.2, overwrite: "auto" }, 173.51);
+      tl.set("#ex-hw-cpu, #ex-hw-gpu", { display: "block", width: 145, height: 145 }, 169.59);
+      tl.fromTo("#ex-hw-cpu, #ex-hw-gpu", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 169.67000000000002);
+      tl.to("#ex-hw-cpu, #ex-hw-gpu", { opacity: 0, duration: 0.2, overwrite: "auto" }, 173.51);
+      tl.set("#ex-hw-cpu, #ex-hw-gpu", { display: "none" }, 173.73);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 169.59);
+      tl.to("#avatar-point-down", { opacity: 1, duration: 0.15, overwrite: "auto" }, 169.59);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.91, yoyo: true, repeat: 1, ease: "sine.inOut" }, 169.59);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 169.59);
+      // line-33 (173.79s -> 182.6s)
+      tl.to("#line-33", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 173.79);
+      tl.to("#line-33", { opacity: 0, duration: 0.2, overwrite: "auto" }, 182.7);
+      tl.set("#ex-hw-cpu, #ex-hw-gpu, #ex-hw-ram, #ex-hw-ssd", { display: "block", width: 110, height: 110 }, 173.79);
+      tl.fromTo("#ex-hw-cpu, #ex-hw-gpu, #ex-hw-ram, #ex-hw-ssd", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 173.87);
+      tl.to("#ex-hw-cpu, #ex-hw-gpu, #ex-hw-ram, #ex-hw-ssd", { opacity: 0, duration: 0.2, overwrite: "auto" }, 182.7);
+      tl.set("#ex-hw-cpu, #ex-hw-gpu, #ex-hw-ram, #ex-hw-ssd", { display: "none" }, 182.92);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 4.41, yoyo: true, repeat: 1, ease: "sine.inOut" }, 173.79);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 173.79);
+      // line-34 (182.98s -> 188.33s)
+      tl.to("#line-34", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 182.98);
+      tl.to("#line-34", { opacity: 0, duration: 0.2, overwrite: "auto" }, 188.43);
+      tl.set("#ex-sw-game", { display: "block", width: 175, height: 175 }, 182.98);
+      tl.fromTo("#ex-sw-game", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)", overwrite: "auto" }, 183.06);
+      tl.to("#ex-sw-game", { opacity: 0, duration: 0.2, overwrite: "auto" }, 188.43);
+      tl.set("#ex-sw-game", { display: "none" }, 188.65);
+      tl.to("#avatar-point-down", { opacity: 0, duration: 0.15, overwrite: "auto" }, 182.98);
+      tl.to("#avatar-point-right", { opacity: 1, duration: 0.15, overwrite: "auto" }, 182.98);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.67, yoyo: true, repeat: 1, ease: "sine.inOut" }, 182.98);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 182.98);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 182.98);
+      // line-35 (188.71s -> 193.61s)
+      tl.to("#line-35", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 188.71);
+      tl.to("#line-35", { opacity: 0, duration: 0.2, overwrite: "auto" }, 193.71);
+      tl.to("#avatar-point-right", { opacity: 0, duration: 0.15, overwrite: "auto" }, 188.71);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 188.71);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.45, yoyo: true, repeat: 1, ease: "sine.inOut" }, 188.71);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 188.71);
+      tl.to("#pill-l-line-29", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 188.71);
+      tl.to("#pill-l-line-35", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 188.76000000000002);
+      tl.to("#pill-r-line-30", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 188.71);
+      tl.to("#pill-r-line-35", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 188.76000000000002);
+      // line-36 (193.99s -> 197.25s)
+      tl.to("#line-36", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 193.99);
+      tl.to("#line-36", { opacity: 0, duration: 0.2, overwrite: "auto" }, 197.35);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 193.99);
+      tl.to("#avatar-shrug", { opacity: 1, duration: 0.15, overwrite: "auto" }, 193.99);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.63, yoyo: true, repeat: 1, ease: "sine.inOut" }, 193.99);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 193.99);
+      // line-37 (197.63s -> 201.95s)
+      tl.to("#line-37", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 197.63);
+      tl.to("#line-37", { opacity: 0, duration: 0.2, overwrite: "auto" }, 202.04999999999998);
+      tl.to("#avatar-shrug", { opacity: 0, duration: 0.15, overwrite: "auto" }, 197.63);
+      tl.to("#avatar-point-left", { opacity: 1, duration: 0.15, overwrite: "auto" }, 197.63);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.16, yoyo: true, repeat: 1, ease: "sine.inOut" }, 197.63);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 197.63);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 197.63);
+      tl.to("#pill-l-line-35", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 197.63);
+      tl.to("#pill-l-line-37", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 197.68);
+      // line-38 (202.33s -> 208.4s)
+      tl.to("#line-38", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 202.33);
+      tl.to("#line-38", { opacity: 0, duration: 0.2, overwrite: "auto" }, 208.5);
+      tl.to("#avatar-point-left", { opacity: 0, duration: 0.15, overwrite: "auto" }, 202.33);
+      tl.to("#avatar-point-right", { opacity: 1, duration: 0.15, overwrite: "auto" }, 202.33);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 3.04, yoyo: true, repeat: 1, ease: "sine.inOut" }, 202.33);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 202.33);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 202.33);
+      tl.to("#pill-r-line-35", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 202.33);
+      tl.to("#pill-r-line-38", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 202.38000000000002);
+      // line-39 (208.78s -> 213.96s)
+      tl.to("#line-39", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 208.78);
+      tl.to("#line-39", { opacity: 0, duration: 0.2, overwrite: "auto" }, 214.06);
+      tl.to("#avatar-point-right", { opacity: 0, duration: 0.15, overwrite: "auto" }, 208.78);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 208.78);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.59, yoyo: true, repeat: 1, ease: "sine.inOut" }, 208.78);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 208.78);
+      tl.to("#pill-l-line-37", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 208.78);
+      tl.to("#pill-l-line-39", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 208.83);
+      tl.to("#pill-r-line-38", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 208.78);
+      tl.to("#pill-r-line-39", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 208.83);
+      // line-40 (214.34s -> 218.8s)
+      tl.to("#line-40", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 214.34);
+      tl.to("#line-40", { opacity: 0, duration: 0.2, overwrite: "auto" }, 218.9);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.23, yoyo: true, repeat: 1, ease: "sine.inOut" }, 214.34);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 214.34);
+      tl.to("#pill-l-line-39", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 214.34);
+      tl.to("#pill-l-line-40", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 214.39000000000001);
+      tl.to("#pill-r-line-39", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 214.34);
+      tl.to("#pill-r-line-40", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 214.39000000000001);
+      // line-41 (219.18s -> 223.26s)
+      tl.to("#line-41", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 219.18);
+      tl.to("#line-41", { opacity: 0, duration: 0.2, overwrite: "auto" }, 223.35999999999999);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 219.18);
+      tl.to("#avatar-point-left", { opacity: 1, duration: 0.15, overwrite: "auto" }, 219.18);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.04, yoyo: true, repeat: 1, ease: "sine.inOut" }, 219.18);
+      tl.to("#card-left", { scale: 1.025, borderColor: "#c2185b", boxShadow: "0 20px 48px rgba(194, 24, 91, 0.25)", duration: 0.3, overwrite: "auto" }, 219.18);
+      tl.to("#card-right", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 219.18);
+      tl.to("#pill-l-line-40", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 219.18);
+      tl.to("#pill-l-line-41", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 219.23000000000002);
+      // line-42 (223.64s -> 227.84s)
+      tl.to("#line-42", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 223.64);
+      tl.to("#line-42", { opacity: 0, duration: 0.2, overwrite: "auto" }, 227.94);
+      tl.to("#avatar-point-left", { opacity: 0, duration: 0.15, overwrite: "auto" }, 223.64);
+      tl.to("#avatar-point-right", { opacity: 1, duration: 0.15, overwrite: "auto" }, 223.64);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.10, yoyo: true, repeat: 1, ease: "sine.inOut" }, 223.64);
+      tl.to("#card-right", { scale: 1.025, borderColor: "#004d40", boxShadow: "0 20px 48px rgba(0, 77, 64, 0.25)", duration: 0.3, overwrite: "auto" }, 223.64);
+      tl.to("#card-left", { scale: 0.98, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 223.64);
+      tl.to("#pill-r-line-40", { opacity: 0, scale: 0.9, duration: 0.2, overwrite: "auto" }, 223.64);
+      tl.to("#pill-r-line-42", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)", overwrite: "auto" }, 223.69);
+      // line-43 (228.22s -> 231.96s)
+      tl.to("#line-43", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 228.22);
+      tl.to("#line-43", { opacity: 0, duration: 0.2, overwrite: "auto" }, 232.06);
+      tl.to("#avatar-point-right", { opacity: 0, duration: 0.15, overwrite: "auto" }, 228.22);
+      tl.to("#avatar-neutral", { opacity: 1, duration: 0.15, overwrite: "auto" }, 228.22);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.87, yoyo: true, repeat: 1, ease: "sine.inOut" }, 228.22);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 228.22);
+      // line-44 (232.34s -> 236.49s)
+      tl.to("#line-44", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 232.34);
+      tl.to("#line-44", { opacity: 0, duration: 0.2, overwrite: "auto" }, 236.59);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 2.08, yoyo: true, repeat: 1, ease: "sine.inOut" }, 232.34);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 232.34);
+      // line-45 (236.87s -> 239.7s)
+      tl.to("#line-45", { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", overwrite: "auto" }, 236.87);
+      tl.to("#line-45", { opacity: 0, duration: 0.2, overwrite: "auto" }, 239.79999999999998);
+      tl.to("#avatar-neutral", { opacity: 0, duration: 0.15, overwrite: "auto" }, 236.87);
+      tl.to("#avatar-nod", { opacity: 1, duration: 0.15, overwrite: "auto" }, 236.87);
+      tl.fromTo("#avatar-inner", { y: 0 }, { y: -6, duration: 1.42, yoyo: true, repeat: 1, ease: "sine.inOut" }, 236.87);
+      tl.to(["#card-left", "#card-right"], { scale: 1, borderColor: "#FFB6C9", boxShadow: "0 16px 36px rgba(0, 0, 0, 0.08)", duration: 0.3, overwrite: "auto" }, 236.87);
+
+      // Outro fade
+      tl.to("#scene", { opacity: 0, duration: 1.2, ease: "power2.inOut" }, 240);
+      window.__timelines["main"] = tl;
+
+    </script>
+  </body>
+</html>

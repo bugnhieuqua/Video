@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <title>So sánh kiến thức — Lốp vs Như</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      /* Embedded font-face definitions with Vietnamese subset support */
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url(https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HS0Im86Rb0bcw.woff2) format("woff2");
+        unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+      }
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url(https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HS0Im81Rb0.woff2) format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        font-style: normal;
+        font-weight: 900;
+        font-display: swap;
+        src: url(https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HS0Im86Rb0bcw.woff2) format("woff2");
+        unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+      }
+      @font-face {
+        font-family: "Be Vietnam Pro";
+        font-style: normal;
+        font-weight: 900;
+        font-display: swap;
+        src: url(https://fonts.gstatic.com/s/bevietnampro/v12/QdVMSTAyLFyeg_IDWvOJmVES_HS0Im81Rb0.woff2) format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tTNVOVgaY.woff2) format("woff2");
+        unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url(https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tTOlOV.woff2) format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+    </style>
+    <style>
+      :root {
+        --bg: #FFE4E1;
+        --card-left-bg: #C1CDC1;
+        --card-right-bg: #FF9999;
+        --card-text: #1A1A1A;
+        --panel: #17122c;
+        --panel-edge: #2b2350;
+        --fg: #ffffff;
+        --fg-dim: #b8b1d9;
+        --accent-pink: #ff4fa3;
+        --accent-cyan: #37e6c4;
+        --accent-yellow: #ffd166;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: "Be Vietnam Pro", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+
+      /* ---------- background ambient glow ---------- */
+      .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+      }
+      #glow-top {
+        width: 620px;
+        height: 620px;
+        left: 230px;
+        top: 80px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, rgba(255, 228, 225, 0) 70%);
+      }
+      #glow-bottom {
+        width: 680px;
+        height: 680px;
+        left: 200px;
+        top: 1080px;
+        background: radial-gradient(circle, rgba(255, 170, 182, 0.45) 0%, rgba(255, 228, 225, 0) 70%);
+      }
+
+      /* ---------- top comparison zone (y 64-824) ---------- */
+      .card {
+        position: absolute;
+        top: 70px;
+        width: 400px;
+        height: 680px;
+        border-radius: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 20px 24px;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+      #card-left {
+        left: 120px;
+        background: #C1CDC1;
+        border: 3px solid #9fa99f;
+      }
+      #card-right {
+        left: 560px;
+        background: #FF9999;
+        border: 3px solid #e07a7a;
+      }
+
+      .card-bg-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .card-header {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        text-align: center;
+      }
+      .card-title {
+        font-weight: 900;
+        font-size: 38px;
+        color: #1A1A1A;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 8px 28px;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(10px);
+        border-radius: 999px;
+        display: inline-block;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+      }
+
+      .card-content-area {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      /* Dynamic information pills */
+      .card-dynamic-display {
+        position: relative;
+        width: 100%;
+        height: 136px;
+        margin-bottom: 4px;
+      }
+      .info-pill {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 20px;
+        padding: 12px 14px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+        opacity: 0;
+        transform: scale(0.92);
+        will-change: opacity, transform;
+      }
+      .pill-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        padding: 3px 10px;
+        border-radius: 6px;
+      }
+      .tag-left {
+        background: rgba(43, 85, 75, 0.14);
+        color: #1a4d40;
+      }
+      .tag-right {
+        background: rgba(180, 40, 80, 0.14);
+        color: #991b3b;
+      }
+      .pill-formula {
+        font-size: 22px;
+        font-weight: 900;
+        color: #1A1A1A;
+        line-height: 1.25;
+        margin-bottom: 4px;
+      }
+      .pill-desc {
+        font-size: 17px;
+        font-weight: 700;
+        color: #3f3f3f;
+        line-height: 1.3;
+      }
+      .big-twist-badge {
+        font-size: 32px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #d11248;
+      }
+
+      /* VS badge */
+      #vs-badge {
+        position: absolute;
+        top: 355px;
+        left: 485px;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: var(--accent-pink);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 10px 30px rgba(255, 79, 163, 0.45);
+        border: 3px solid #ffffff;
+        z-index: 10;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+      }
+      #vs-badge span {
+        font-weight: 900;
+        font-size: 36px;
+        color: #ffffff;
+        letter-spacing: 0.04em;
+      }
+
+      /* ---------- middle caption zone (y 840-1280) ---------- */
+      #eyebrow {
+        position: absolute;
+        top: 832px;
+        left: 110px;
+        width: 860px;
+        text-align: center;
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #2b1b22;
+        opacity: 0;
+      }
+      #caption-box {
+        position: absolute;
+        top: 878px;
+        left: 110px;
+        width: 860px;
+        height: 360px;
+        border-radius: 28px;
+        background: rgba(24, 18, 38, 0.92);
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(16px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 36px;
+      }
+      .caption-line {
+        position: absolute;
+        inset: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+      }
+      .caption-line-text {
+        display: inline-block;
+        max-width: 100%;
+        text-align: center;
+        font-weight: 900;
+        font-size: 52px;
+        line-height: 1.28;
+        color: var(--fg);
+      }
+      .kw {
+        display: inline-block;
+        color: var(--accent-pink);
+        transform-origin: 50% 50%;
+        margin: 0 6px;
+        font-weight: 900;
+      }
+
+      /* ---------- bottom avatar zone (y 1280-1920) ---------- */
+      #avatar-host {
+        position: absolute;
+        top: 1260px;
+        left: 310px;
+        width: 460px;
+        height: 640px;
+        opacity: 0;
+        transform-origin: 50% 100%;
+      }
+      #avatar-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-origin: 50% 90%;
+        will-change: transform;
+      }
+      .avatar-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: bottom center;
+        opacity: 0;
+        will-change: opacity, transform;
+        filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.35));
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-root" id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="31.5">
+      <section data-hf-id="hf-scene" id="scene" class="clip" data-start="0" data-duration="31.5" data-track-index="1">
+        <div data-hf-id="hf-glow-top" id="glow-top" class="glow"></div>
+        <div data-hf-id="hf-glow-bottom" id="glow-bottom" class="glow"></div>
+
+        <!-- top: comparison cards -->
+        <div data-hf-id="hf-card-left" id="card-left" class="card">
+          <img data-hf-id="hf-img-card-l" class="card-bg-img" src="assets/card_left_tire.png" alt="Lốp" />
+          <div data-hf-id="hf-hdr-left" class="card-header">
+            <div data-hf-id="hf-tit-left" class="card-title">LỐP</div>
+          </div>
+          <div data-hf-id="hf-area-left" class="card-content-area">
+            <div data-hf-id="hf-dyn-left" class="card-dynamic-display">
+              <!-- Default state -->
+              <div data-hf-id="hf-pill-l0" id="pill-l-default" class="info-pill" style="opacity: 1; transform: scale(1);">
+                <span data-hf-id="hf-tag-l0" class="pill-tag tag-left">KHÁI NIỆM</span>
+                <div data-hf-id="hf-txt-l0" class="pill-formula">BÁNH XE</div>
+                <div data-hf-id="hf-desc-l0" class="pill-desc">Bộ phận xe cơ giới</div>
+              </div>
+              <!-- Line 4: Đặc điểm -->
+              <div data-hf-id="hf-pill-l4" id="pill-l-trait" class="info-pill">
+                <span data-hf-id="hf-tag-l4" class="pill-tag tag-left">ĐẶC ĐIỂM</span>
+                <div data-hf-id="hf-txt-l4" class="pill-formula" style="font-size: 20px;">TRÒN, ĐEN, CAO SU</div>
+                <div data-hf-id="hf-desc-l4" class="pill-desc">Có gai bám đường</div>
+              </div>
+              <!-- Line 5: Công dụng -->
+              <div data-hf-id="hf-pill-l5" id="pill-l-use" class="info-pill">
+                <span data-hf-id="hf-tag-l5" class="pill-tag tag-left">CÔNG DỤNG</span>
+                <div data-hf-id="hf-txt-l5" class="pill-formula" style="font-size: 20px;">CHỊU TẢI, GIẢM XÓC</div>
+                <div data-hf-id="hf-desc-l5" class="pill-desc">Giúp xe chạy êm ái</div>
+              </div>
+              <!-- Line 6: Vai trò -->
+              <div data-hf-id="hf-pill-l6" id="pill-l-role" class="info-pill">
+                <span data-hf-id="hf-tag-l6" class="pill-tag tag-left">VAI TRÒ</span>
+                <div data-hf-id="hf-txt-l6" class="pill-formula">KHÔNG THỂ THIẾU</div>
+                <div data-hf-id="hf-desc-l6" class="pill-desc">Bất kỳ loại xe nào</div>
+              </div>
+              <!-- Line 9: Kết thúc -->
+              <div data-hf-id="hf-pill-l9" id="pill-l-payoff" class="info-pill">
+                <span data-hf-id="hf-tag-l9" class="pill-tag tag-left">KẾT LUẬN</span>
+                <div data-hf-id="hf-txt-l9" class="big-twist-badge" style="color: #0e705b;">LỐP XE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-card-right" id="card-right" class="card">
+          <img data-hf-id="hf-img-card-r" class="card-bg-img" src="assets/card_right_nhu.png" alt="Như" />
+          <div data-hf-id="hf-hdr-right" class="card-header">
+            <div data-hf-id="hf-tit-right" class="card-title">NHƯ</div>
+          </div>
+          <div data-hf-id="hf-area-right" class="card-content-area">
+            <div data-hf-id="hf-dyn-right" class="card-dynamic-display">
+              <!-- Default state -->
+              <div data-hf-id="hf-pill-r0" id="pill-r-default" class="info-pill" style="opacity: 1; transform: scale(1);">
+                <span data-hf-id="hf-tag-r0" class="pill-tag tag-right">NHÂN VẬT</span>
+                <div data-hf-id="hf-txt-r0" class="pill-formula">BẠN NHƯ</div>
+                <div data-hf-id="hf-desc-r0" class="pill-desc">Một người bạn gái</div>
+              </div>
+              <!-- Line 7: Bạn ấy là... -->
+              <div data-hf-id="hf-pill-r7" id="pill-r-question" class="info-pill">
+                <span data-hf-id="hf-tag-r7" class="pill-tag tag-right">BẬT MÍ</span>
+                <div data-hf-id="hf-txt-r7" class="pill-formula">BẠN ẤY LÀ...</div>
+                <div data-hf-id="hf-desc-r7" class="pill-desc">Đang suy nghĩ...</div>
+              </div>
+              <!-- Line 8: Im lặng 1 giây -->
+              <div data-hf-id="hf-pill-r8" id="pill-r-silence" class="info-pill">
+                <span data-hf-id="hf-tag-r8" class="pill-tag tag-right">NGẬP NGỪNG</span>
+                <div data-hf-id="hf-txt-r8" class="pill-formula" style="font-size: 34px;">. . .</div>
+                <div data-hf-id="hf-desc-r8" class="pill-desc">Im lặng 1 nhịp...</div>
+              </div>
+              <!-- Line 9: Twist reveal: LỐP! -->
+              <div data-hf-id="hf-pill-r9" id="pill-r-payoff" class="info-pill">
+                <span data-hf-id="hf-tag-r9" class="pill-tag tag-right">TWIST BẤT NGỜ</span>
+                <div data-hf-id="hf-txt-r9" class="big-twist-badge">CŨNG LÀ LỐP!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-vs-badge" id="vs-badge"><span data-hf-id="hf-vs-text">VS</span></div>
+
+        <!-- middle: captions -->
+        <div data-hf-id="hf-eyebrow" id="eyebrow">ĐẠI THẮNG</div>
+        <div data-hf-id="hf-caption-box" id="caption-box">
+          <div data-hf-id="hf-line-1" class="caption-line" id="line-1">
+            <span data-hf-id="hf-text-1" class="caption-line-text">ĐÂY LÀ <span data-hf-id="hf-kw-1" class="kw" style="color: var(--accent-cyan);">LỐP</span></span>
+          </div>
+          <div data-hf-id="hf-line-2" class="caption-line" id="line-2">
+            <span data-hf-id="hf-text-2" class="caption-line-text">ĐÂY LÀ <span data-hf-id="hf-kw-2" class="kw" style="color: var(--accent-pink);">NHƯ</span></span>
+          </div>
+          <div data-hf-id="hf-line-3" class="caption-line" id="line-3">
+            <span data-hf-id="hf-text-3" class="caption-line-text"><span data-hf-id="hf-kw-3" class="kw">KHÁC NHAU</span> CHỖ NÀO?</span>
+          </div>
+          <div data-hf-id="hf-line-4" class="caption-line" id="line-4">
+            <span data-hf-id="hf-text-4" class="caption-line-text">Lốp: <span data-hf-id="hf-kw-4" class="kw">tròn, đen, cao su,</span> có gai, gắn vào bánh xe</span>
+          </div>
+          <div data-hf-id="hf-line-5" class="caption-line" id="line-5">
+            <span data-hf-id="hf-text-5" class="caption-line-text">Lốp: <span data-hf-id="hf-kw-5" class="kw">chịu tải,</span> giảm xóc, chạy êm, bám đường</span>
+          </div>
+          <div data-hf-id="hf-line-6" class="caption-line" id="line-6">
+            <span data-hf-id="hf-text-6" class="caption-line-text">Lốp: <span data-hf-id="hf-kw-6" class="kw">không thể thiếu</span></span>
+          </div>
+          <div data-hf-id="hf-line-7" class="caption-line" id="line-7">
+            <span data-hf-id="hf-text-7" class="caption-line-text">Còn đây là Như, bạn ấy là<span data-hf-id="hf-kw-7" class="kw">...</span></span>
+          </div>
+          <div data-hf-id="hf-line-8" class="caption-line" id="line-8">
+            <span data-hf-id="hf-text-8" class="caption-line-text"></span>
+          </div>
+          <div data-hf-id="hf-line-9" class="caption-line" id="line-9">
+            <span data-hf-id="hf-text-9" class="caption-line-text"><span data-hf-id="hf-kw-9" class="kw" style="font-size: 84px; letter-spacing: 0.05em; color: var(--accent-pink);">LỐP.</span></span>
+          </div>
+        </div>
+
+        <!-- bottom: female host avatar holding tire -->
+        <div data-hf-id="hf-avatar-host" id="avatar-host">
+          <div data-hf-id="hf-avatar-inner" id="avatar-inner">
+            <img data-hf-id="hf-img-neutral" id="avatar-neutral" class="avatar-img" src="assets/host_neutral.png" alt="Host Neutral" />
+            <img data-hf-id="hf-img-point-left" id="avatar-point-left" class="avatar-img" src="assets/host_point_left.png" alt="Host Point Left" />
+            <img data-hf-id="hf-img-point-right" id="avatar-point-right" class="avatar-img" src="assets/host_point_right.png" alt="Host Point Right" />
+            <img data-hf-id="hf-img-shrug" id="avatar-shrug" class="avatar-img" src="assets/host_shrug.png" alt="Host Shrug" />
+          </div>
+        </div>
+      </section>
+
+      <!-- narration: 9 audio clips -->
+      <audio data-hf-id="hf-vo-1" id="vo-1" src="assets/vo/line-1.mp3" data-start="0.55" data-duration="1.87" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-2" id="vo-2" src="assets/vo/line-2.mp3" data-start="2.77" data-duration="1.87" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-3" id="vo-3" src="assets/vo/line-3.mp3" data-start="5.04" data-duration="2.26" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-4" id="vo-4" src="assets/vo/line-4.mp3" data-start="7.75" data-duration="6.46" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-5" id="vo-5" src="assets/vo/line-5.mp3" data-start="14.51" data-duration="5.28" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-6" id="vo-6" src="assets/vo/line-6.mp3" data-start="20.09" data-duration="3.86" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-7" id="vo-7" src="assets/vo/line-7.mp3" data-start="24.40" data-duration="3.62" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-8" id="vo-8" src="assets/vo/line-8.mp3" data-start="28.27" data-duration="1.00" data-track-index="20"></audio>
+      <audio data-hf-id="hf-vo-9" id="vo-9" src="assets/vo/line-9.mp3" data-start="29.47" data-duration="1.87" data-track-index="20"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // ---------- entrance (0.0 - 0.75s) ----------
+      tl.fromTo("#card-left", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.0);
+      tl.fromTo("#card-right", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.15);
+      tl.fromTo("#vs-badge", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.45);
+      tl.set("#avatar-neutral", { opacity: 1 }, 0);
+      tl.set(["#avatar-point-left", "#avatar-point-right", "#avatar-shrug"], { opacity: 0 }, 0);
+      tl.fromTo("#avatar-host", { scale: 0.85, opacity: 0, y: 50 }, { scale: 1, opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
+      tl.fromTo("#eyebrow", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.15);
+      tl.fromTo("#caption-box", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power3.out" }, 0.2);
+
+      // ---------- caption line helper ----------
+      function showLine(id, inAt, outAt) {
+        tl.fromTo(id, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, inAt);
+        if (outAt != null) {
+          tl.to(id, { y: -16, opacity: 0, duration: 0.2, ease: "power2.in" }, outAt);
+        }
+        const kws = document.querySelectorAll(id + " .kw");
+        kws.forEach((el, i) => {
+          tl.fromTo(
+            el,
+            { scale: 1 },
+            { scale: 1.15, duration: 0.16, ease: "power2.out", yoyo: true, repeat: 1 },
+            inAt + 0.18 + i * 0.08,
+          );
+        });
+      }
+
+      // ---------- host avatar poses & gestures ----------
+      const POSES = {
+        neutral: "#avatar-neutral",
+        "point-left": "#avatar-point-left",
+        "point-right": "#avatar-point-right",
+        shrug: "#avatar-shrug",
+      };
+
+      function setAvatarPose(poseName, at, dur = 0.18) {
+        Object.keys(POSES).forEach((name) => {
+          const sel = POSES[name];
+          if (name === poseName) {
+            tl.to(sel, { opacity: 1, duration: dur, ease: "power1.out" }, at);
+          } else {
+            tl.to(sel, { opacity: 0, duration: dur, ease: "power1.out" }, at);
+          }
+        });
+
+        if (poseName === "point-left") {
+          tl.to("#avatar-inner", { x: -18, rotation: -2.5, y: -6, duration: 0.35, ease: "power2.out" }, at);
+        } else if (poseName === "point-right") {
+          tl.to("#avatar-inner", { x: 18, rotation: 2.5, y: -6, duration: 0.35, ease: "power2.out" }, at);
+        } else if (poseName === "shrug") {
+          tl.to("#avatar-inner", { x: 0, rotation: 0, y: -14, duration: 0.25, ease: "power2.out" }, at);
+          tl.to("#avatar-inner", { y: 0, duration: 0.3, ease: "bounce.out" }, at + 0.25);
+        } else if (poseName === "neutral") {
+          tl.to("#avatar-inner", { x: 0, rotation: 0, y: 0, duration: 0.3, ease: "power2.out" }, at);
+        }
+      }
+
+      function talk(startAt, endAt) {
+        const cycle = 0.24;
+        const reps = Math.max(0, Math.floor((endAt - startAt) / cycle) - 1);
+        tl.to(
+          "#avatar-inner",
+          { y: "-=5", scaleY: 1.015, duration: cycle / 2, ease: "sine.inOut", yoyo: true, repeat: reps },
+          startAt,
+        );
+        tl.set("#avatar-inner", { scaleY: 1 }, endAt);
+      }
+
+      function switchPill(outSel, inSel, at) {
+        if (outSel) {
+          tl.to(outSel, { scale: 0.88, opacity: 0, duration: 0.22, ease: "power2.in" }, at);
+        }
+        if (inSel) {
+          tl.fromTo(inSel, { scale: 0.88, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.5)" }, at + 0.12);
+        }
+      }
+
+      // Exact VO timestamps from assets/vo/durations.json
+      const VO = {
+        1: { start: 0.55, dur: 1.872 },
+        2: { start: 2.77, dur: 1.872 },
+        3: { start: 5.04, dur: 2.256 },
+        4: { start: 7.75, dur: 6.456 },
+        5: { start: 14.51, dur: 5.280 },
+        6: { start: 20.09, dur: 3.864 },
+        7: { start: 24.40, dur: 3.624 },
+        8: { start: 28.27, dur: 1.000 },
+        9: { start: 29.47, dur: 1.872 },
+      };
+
+      const capOut = (n) => VO[n].start + VO[n].dur + 0.22;
+
+      // ==========================================
+      // LINE 1: "Đây là Lốp." -> host_point_left
+      // ==========================================
+      tl.to("#card-left", { scale: 1.04, borderColor: "#37e6c4", duration: 0.35, ease: "power2.out" }, VO[1].start);
+      setAvatarPose("point-left", VO[1].start, 0.2);
+      showLine("#line-1", VO[1].start, capOut(1));
+      talk(VO[1].start, VO[1].start + VO[1].dur);
+
+      // ==========================================
+      // LINE 2: "Đây là Như." -> host_point_right
+      // ==========================================
+      tl.to("#card-left", { scale: 1, borderColor: "#9fa99f", duration: 0.35, ease: "power2.out" }, VO[2].start);
+      tl.to("#card-right", { scale: 1.04, borderColor: "#ff4fa3", duration: 0.35, ease: "power2.out" }, VO[2].start);
+      setAvatarPose("point-right", VO[2].start, 0.2);
+      showLine("#line-2", VO[2].start, capOut(2));
+      talk(VO[2].start, VO[2].start + VO[2].dur);
+
+      // ==========================================
+      // LINE 3: "Điểm khác nhau là gì?" -> host_shrug
+      // ==========================================
+      tl.to("#card-right", { scale: 1, borderColor: "#e07a7a", duration: 0.35, ease: "power2.out" }, VO[3].start);
+      tl.fromTo("#vs-badge", { scale: 1 }, { scale: 1.25, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, VO[3].start);
+      setAvatarPose("shrug", VO[3].start, 0.2);
+      showLine("#line-3", VO[3].start, capOut(3));
+      talk(VO[3].start, VO[3].start + VO[3].dur);
+
+      // ==========================================
+      // LINE 4: Lốp tròn, đen, cao su... -> host_neutral
+      // ==========================================
+      tl.to("#card-left", { scale: 1.04, opacity: 1, duration: 0.35, ease: "power2.out" }, VO[4].start);
+      tl.to("#card-right", { scale: 0.95, opacity: 0.55, duration: 0.35, ease: "power2.out" }, VO[4].start);
+      setAvatarPose("neutral", VO[4].start, 0.2);
+      switchPill("#pill-l-default", "#pill-l-trait", VO[4].start);
+      showLine("#line-4", VO[4].start, capOut(4));
+      talk(VO[4].start, VO[4].start + VO[4].dur);
+
+      // ==========================================
+      // LINE 5: Lốp chịu tải, giảm xóc... -> host_neutral (đọc liền, không ngắt)
+      // ==========================================
+      setAvatarPose("neutral", VO[5].start, 0.2);
+      switchPill("#pill-l-trait", "#pill-l-use", VO[5].start);
+      showLine("#line-5", VO[5].start, capOut(5));
+      talk(VO[5].start, VO[5].start + VO[5].dur);
+
+      // ==========================================
+      // LINE 6: Lốp không thể thiếu... -> host_point_left (đọc liền, không ngắt)
+      // ==========================================
+      setAvatarPose("point-left", VO[6].start, 0.2);
+      switchPill("#pill-l-use", "#pill-l-role", VO[6].start);
+      showLine("#line-6", VO[6].start, capOut(6));
+      talk(VO[6].start, VO[6].start + VO[6].dur);
+
+      // ==========================================
+      // LINE 7: "Còn đây là Như, bạn ấy là..." -> host_point_right
+      // ==========================================
+      tl.to("#card-left", { scale: 0.95, opacity: 0.55, duration: 0.35, ease: "power2.out" }, VO[7].start);
+      tl.to("#card-right", { scale: 1.04, opacity: 1, duration: 0.35, ease: "power2.out" }, VO[7].start);
+      setAvatarPose("point-right", VO[7].start, 0.2);
+      switchPill("#pill-r-default", "#pill-r-question", VO[7].start);
+      showLine("#line-7", VO[7].start, capOut(7));
+      talk(VO[7].start, VO[7].start + VO[7].dur);
+
+      // ==========================================
+      // LINE 8: (IM LẶNG 1 GIÂY, caption trống) -> host_shrug
+      // ==========================================
+      setAvatarPose("shrug", VO[8].start, 0.25);
+      switchPill("#pill-r-question", "#pill-r-silence", VO[8].start);
+
+      // ==========================================
+      // LINE 9: "LỐP." -> host_neutral (Twist kết thúc!)
+      // ==========================================
+      tl.to(["#card-left", "#card-right"], { scale: 1, opacity: 1, duration: 0.3, ease: "power2.out" }, VO[9].start);
+      setAvatarPose("neutral", VO[9].start, 0.2);
+      switchPill("#pill-l-role", "#pill-l-payoff", VO[9].start);
+      switchPill("#pill-r-silence", "#pill-r-payoff", VO[9].start);
+
+      tl.fromTo("#vs-badge", { scale: 1 }, { scale: 1.35, duration: 0.25, ease: "back.out(2)" }, VO[9].start);
+      showLine("#line-9", VO[9].start, null);
+      talk(VO[9].start, VO[9].start + VO[9].dur);
+
+      // Ambient glows gentle pulse
+      const glowTopReps = Math.max(1, Math.floor(31.5 / 3.5) - 1);
+      const glowBottomReps = Math.max(1, Math.floor((31.5 - 1.75) / 3.5) - 1);
+      tl.to("#glow-top", { scale: 1.15, opacity: 0.85, duration: 3.5, repeat: glowTopReps, yoyo: true, ease: "sine.inOut" }, 0);
+      tl.to("#glow-bottom", { scale: 1.15, opacity: 0.85, duration: 3.5, repeat: glowBottomReps, yoyo: true, ease: "sine.inOut" }, 1.75);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

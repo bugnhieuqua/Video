@@ -1,0 +1,40 @@
+# Large binaries & archives
+ffmpeg/
+*.zip
+*.tar.gz
+*.7z
+
+# Root media files
+2.mp3
+3.mp3
+tiktok_audio.mp3
+
+# Build outputs & caches
+**/node_modules/
+**/.venv/
+**/renders/
+**/snapshots/
+**/.hyperframes/
+**/.thumbnails/
+**/.waveform-cache/
+**/.git/
+
+# Skills (already exist)
+**/.agents/skills/
+**/.claude/skills/
+
+# Temp folders & sub-repos
+auto-video/
+claude-codes-influencers/
+.cursor/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs and OS files
+Thumbs.db
+ehthumbs.db
+.DS_Store
+*.log

@@ -1,0 +1,19 @@
+{
+  "name": "di-lac-vs-di-nham-duong",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync-channel": "node scripts/sync-channel.mjs",
+    "predev": "npm run sync-channel",
+    "dev": "node ../will-vs-going-to/node_modules/hyperframes/dist/cli.js preview",
+    "precheck": "npm run sync-channel",
+    "check": "node ../will-vs-going-to/node_modules/hyperframes/dist/cli.js check",
+    "prerender": "npm run sync-channel",
+    "render": "node ../will-vs-going-to/node_modules/hyperframes/dist/cli.js render",
+    "prepublish": "npm run sync-channel",
+    "publish": "node ../will-vs-going-to/node_modules/hyperframes/dist/cli.js publish"
+  },
+  "dependencies": {
+    "edge-tts-universal": "^1.4.0"
+  }
+}
