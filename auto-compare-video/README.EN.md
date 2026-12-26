@@ -44,11 +44,6 @@ A few short published TikTok/Reels/Shorts demo videos:
 |---|---|---|
 | Meteorite vs Meteor | Meteorite vs Meteor | [`videos/thien-thach-vs-sao-bang/`](videos/thien-thach-vs-sao-bang/) |
 | Dev vs DevOps | "Dev builds, DevOps operates" | [`videos/dev-vs-devops/`](videos/dev-vs-devops/) |
-| Simple Future vs Near Future | Will vs Going to | [`videos/will-vs-going-to/`](videos/will-vs-going-to/) |
-| Tire vs Nhu | "Nhu is also a Tire" (Twist ending) | [`videos/lop-vs-nhu/`](videos/lop-vs-nhu/) |
-| Lost vs Wrong Turn | Quby Host (Abrupt Twist Ending) | [`videos/di-lac-vs-di-nham-duong/`](videos/di-lac-vs-di-nham-duong/) |
-| What vs Why | "What is what, Why is because..." (Hard cut to black, Quby) | [`videos/what-vs-why/`](videos/what-vs-why/) |
-| Python Intro | Python intro (Quby host, 30s) | [`videos/gioi-thieu-python/`](videos/gioi-thieu-python/) |
 
 ## 📌 Key Features
 

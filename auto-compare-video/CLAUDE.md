@@ -1,47 +1,108 @@
-# HyperFrames composition project (comparison-video series)
+# HyperFrames Composition Project
 
-## Layout
-- Series of independent HyperFrames projects under `videos/<slug>/` (own `package.json`, `index.html`, `assets/`, `scripts/`). Root files (`README*`, `DESIGN.md`, `vbee.md`, `vieneu.md`, `AGENTS.md`, `CLAUDE.md`) are shared.
-- `DESIGN.md` is the fixed 3-zone layout/style contract — do not edit it; every video follows it.
-- All `npm` commands run with cwd = `videos/<slug>/`, not repo root.
-- One shared `.env` at repo root (TTS creds/config) — never per-video, never committed.
+## Repo layout — multiple videos
 
-## Commands (cwd = videos/<slug>/)
-- `npm run dev` — preview server is LONG-RUNNING; run in background, never foreground.
-- `npm run check` — lint + runtime + layout + motion + contrast; run after every composition edit.
-- `npm run render` / `npm run publish`
-- HyperFrames is pinned to `@0.7.58` in scripts (`npx --yes hyperframes@0.7.58 ...`); use that, not latest.
-- `npx hyperframes lint --verbose|--json`; `npx hyperframes docs <topic>`; `npx hyperframes snapshot . --frames 7`
+This repo holds a **series** of short comparison videos, each its own self-contained
+HyperFrames project under `videos/<video-name>/` (own `package.json`, `hyperframes.json`,
+`meta.json`, `index.html`, `assets/`, `scripts/`, `renders/`, `snapshots/`). Root-level files (`README.md`, `CLAUDE.md`, `AGENTS.md`, `DESIGN.md`, `vbee.md`, `vieneu.md`) are shared across the whole
+series — `DESIGN.md` in particular is the fixed layout/style contract every video follows.
 
-## New video
-- Use `.claude/skills/create-video/` (Claude Code) or `.agents/skills/create-video/` (Antigravity), or `node .claude/skills/create-video/scripts/scaffold.mjs <slug>` from repo root, then `npm install` in the new dir.
-- Do not add `CLAUDE.md`/`AGENTS.md` inside `videos/<slug>/` (scaffold removes them); do not edit `DESIGN.md`.
-- HyperFrames work: invoke the `/hyperframes` skill router first.
+**All commands below run with `cwd` inside the specific video's folder**
+(`videos/<video-name>/`), not the repo root — that's where each video's `package.json` lives.
 
-## Per-video structure
-- `index.html` (root composition), `compositions/` (sub-compositions via `data-composition-src`), `meta.json`, `assets/vo/*.mp3` + `durations.json`, `scripts/generate-vo.mjs` + `scripts/sync-channel.mjs`, `renders/` + `snapshots/` (gitignored outputs).
+TTS credentials and configuration (`.env`: VieNeu TTS / Edge TTS / Vbee TTS) live once at the **repo root** and are shared by every
+video's `scripts/generate-vo.mjs`.
 
-## Composition rules
-- Timed elements need `data-start`, `data-duration`, `data-track-index` AND `class="clip"`.
-- Timelines must be paused and registered: `window.__timelines["id"] = gsap.timeline({ paused: true })`.
-- Videos: `muted` + separate `<audio>` element.
-- Sub-compositions via `data-composition-src="compositions/file.html"`.
-- Deterministic only: no `Date.now()`, `Math.random()`, or network fetches.
-- Fonts: embed Be Vietnam Pro + JetBrains Mono via `@font-face` + `unicode-range` in `<head>`; never a Google Fonts `<link>` (lint `google_fonts_import`); bare `font-family` silently falls back to broken embed.
-- `#eyebrow` is rewritten from root `.env` `CHANNEL` by `sync-channel.mjs` via npm `pre*` hooks (predev/precheck/prerender/prepublish) — don't hardcode it; keep hooks wired.
+To start a new video: create `videos/<new-name>/`, run `hyperframes init` inside it, copy the
+3-zone layout contract from `DESIGN.md`, and swap in the new topic's text/images/audio.
 
-## TTS / timing
-- `generate-vo.mjs` reads root `.env` (`REPO_ROOT = ROOT/../../..`); `TTS_PROVIDER` = vieneu|edge|vbee. No per-video `.env`.
-- `VOICE_CODE` defaults to `VBEE_VOICE_CODE || "n_hanoi_male_protrainer_education_vc"`; don't hardcode voice.
-- Phonetic spelling only in TTS text (e.g. "Dev"→"Đép"); captions in `index.html` keep real spelling.
-- Timing gaps: same beat 0.3-0.35s, beat change 0.4-0.45s; `capOut = start + dur + 0.25`; `ROOT_DURATION ≈ start[12] + dur[12] + 1.3`, must land 30-40s. Don't pad with longer gaps — add content.
-- `ffprobe` (must be in PATH) measures real durations; never estimate.
-- Info-level `content_overlap` during caption crossfade (~50ms) is expected in this template; confirm via snapshot, not a real overlap.
+## Skills — USE THESE FIRST
 
-## Repo hygiene
-- `.gitignore`: `videos/*` except an allowlist; `renders/`, `snapshots/`, `.hyperframes/`, `.thumbnails/`, `.waveform-cache/`, `node_modules/`, `.env` are not committed.
-- Adding a video: add a row to `README.md` (and `README.EN.md`) video table; update the `.gitignore` allowlist.
-- Never commit `.env` or print `VBEE_ACCESS_TOKEN`.
+**Always invoke the relevant skill before writing or modifying compositions.** Skills encode framework-specific patterns (e.g., `window.__timelines` registration, `data-*` attribute semantics, shader-compatible CSS rules) that are NOT in generic web docs. Skipping them produces broken compositions.
 
-## References
-- `DESIGN.md` (layout/color/font/motion), `vieneu.md`, `vbee.md`, skill `references/*`.
+**Doing anything with HyperFrames?** Start at `/hyperframes` — it tells you what HyperFrames can do and which skill or workflow handles your intent (make a video, TTS / BGM, prep footage, author / animate, render, install blocks), and routes every "make me a…" request (a video, a deck, a composition port) to the right workflow. Read it first, especially when there's no project context to orient you. The workflows it routes to:
+
+- `/product-launch-video` — a **product** URL or brief / script → 60-90s product launch / SaaS / promo video.
+- `/website-to-video` — a **general** website / URL → a video _of_ the site (tour / showcase / social clip from captured visuals); a product **launch / promo** is `/product-launch-video`.
+- `/faceless-explainer` — arbitrary text (topic / article / notes), **no URL, no website capture** → 60-90s faceless explainer.
+- `/embedded-captions` — an existing talking-head video (MP4) → the same footage with captions / subtitles added (rail + embed, or pure-cinematic embed); the footage itself is untouched.
+- `/talking-head-recut` — an existing talking-head / interview / podcast video (MP4) → the same footage **packaged with designed graphic overlays** (kinetic titles, lower-thirds, data callouts, pull-quotes, side panels, pip) synced to the transcript; the clip plays unchanged underneath. (Plain captions/subtitles → `/embedded-captions`.)
+- `/pr-to-video` — a GitHub PR (URL / `owner/repo#N` / "this PR") → 30-90s code-change explainer (changelog / feature reveal / fix / refactor).
+- `/motion-graphics` — a short (typically under 10s) design-led **motion graphic**, motion-is-the-message, no narration: kinetic type, a stat / number count-up, a chart, a logo sting, a lower-third / overlay, or an animated tweet / headline / captured-page highlight; rendered to MP4 or a transparent overlay. Longer / narrated / custom → `/general-video`.
+- `/music-to-video` — a **music track** (audio file, or video to pull audio from) → beat-synced video (lyric / slideshow / kinetic promo). Music drives pacing; user-supplied images / videos are cut onto the same beat grid.
+- `/slideshow` — a **presentation / pitch deck / interactive deck** — discrete slides, fragment reveals, branching, hotspot navigation, presenter mode. Output is a navigable deck, not a rendered video.
+- `/general-video` — fallback for any other video (title card, longer brand / sizzle reel, multi-scene montage, static loop, custom composition); the original hyperframes authoring flow, any length.
+
+**Porting an existing composition?** `/remotion-to-hyperframes` translates a Remotion (React) composition into HyperFrames HTML — a source migration, separate from the creation workflows above.
+
+The domain skills (`/hyperframes-core`, `/hyperframes-animation`, `/hyperframes-keyframes`, `/hyperframes-creative`, `/hyperframes-cli`, `/media-use`, `/hyperframes-registry`, `/figma`) and the full capability map live inside `/hyperframes` — it is the single source of truth for which skill handles which intent.
+
+> **Tailwind v4 projects** (`hyperframes init --tailwind`): see `/hyperframes-core` → `references/tailwind.md`.
+
+> **Skill missing or stale?** Run `npx hyperframes skills update <name>` to install/refresh
+> the specific skill you need (the `/hyperframes` router does this automatically before
+> entering a workflow), or bare `npx hyperframes skills update` to refresh the core set plus
+> everything already installed — neither pulls the full set. Restart the agent session so
+> newly installed skills load.
+
+## Commands
+
+```bash
+npm run dev          # start the preview server (long-running — keep it alive in background)
+npm run check        # lint + runtime + layout + motion + contrast (one command)
+npm run render       # render to MP4
+npm run publish      # publish and get a shareable link
+npx hyperframes lint --verbose  # include info-level findings
+npx hyperframes lint --json     # machine-readable output for CI
+npx hyperframes docs <topic> # reference docs in terminal
+```
+
+> **`npm run dev` is a long-running server, not a one-shot command.** It blocks until stopped.
+> In Claude Code, always run it with `run_in_background: true`. Never run it as a foreground
+> command — it will time out and the server will die, breaking the browser preview.
+
+## Documentation
+
+**For quick reference**, use the local CLI docs command (no network required):
+
+```bash
+npx hyperframes docs <topic>
+```
+
+Topics: `data-attributes`, `gsap`, `compositions`, `rendering`, `examples`, `troubleshooting`
+
+**For full documentation**, discover pages via the machine-readable index — do NOT guess URLs:
+
+```
+https://hyperframes.heygen.com/llms.txt
+```
+
+## Project Structure
+
+- `index.html` — main composition (root timeline)
+- `compositions/` — sub-compositions referenced via `data-composition-src`
+- `meta.json` — project metadata (id, name)
+- `transcript.json` — whisper word-level transcript (if generated)
+
+## Linting — ALWAYS RUN AFTER CHANGES
+
+After creating or editing any `.html` composition, **always** run the full check before considering the task complete:
+
+```bash
+npm run check
+```
+
+Fix all errors before presenting the result. Warnings should be reviewed before rendering.
+
+## Key Rules
+
+1. Every timed element needs `data-start`, `data-duration`, and `data-track-index`
+2. Elements with timing **MUST** have `class="clip"` — the framework uses this for visibility control
+3. Timelines must be paused and registered on `window.__timelines`:
+   ```js
+   window.__timelines = window.__timelines || {};
+   window.__timelines["composition-id"] = gsap.timeline({ paused: true });
+   ```
+4. Videos use `muted` with a separate `<audio>` element for the audio track
+5. Sub-compositions use `data-composition-src="compositions/file.html"` to reference other HTML files
+6. Only deterministic logic — no `Date.now()`, no `Math.random()`, no network fetches

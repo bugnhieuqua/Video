@@ -1,9 +1,10 @@
 // One-off TTS generation for the dev-vs-devops video narration.
 // Supports three providers via TTS_PROVIDER in repo-root .env:
-//   "vieneu" (local)  — VieNeu TTS API (CIT Voice Studio), fast & high quality local inference
-//   "edge"           — Microsoft Edge TTS (free, no API key), via edge-tts-universal npm package
-//   "vbee"           — Vbee TTS API, requires VBEE_APP_ID + VBEE_ACCESS_TOKEN
-// Generates one mp3 per caption line, downloads to assets/vo/, and writes
+//   "vieneu" (local)  - VieNeu TTS: uses HTTP API (127.0.0.1:8001) if running,
+//                       otherwise automatically falls back to direct local Python scripts/tts_tool.py
+//   "edge"            - Microsoft Edge TTS (free, no API key), via edge-tts-universal npm package
+//   "vbee"            - Vbee TTS API, requires VBEE_APP_ID + VBEE_ACCESS_TOKEN
+// Generates one mp3 per caption line, saves to assets/vo/, and writes
 // assets/vo/durations.json (via ffprobe) so index.html timing can be retimed
 // to real audio length.
 import fs from "node:fs";
@@ -16,13 +17,20 @@ const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const REPO_ROOT = path.resolve(ROOT, "..", "..");
+const WORKSPACE_ROOT = path.resolve(REPO_ROOT, "..");
 
 function loadEnv() {
-  const raw = fs.readFileSync(path.join(REPO_ROOT, ".env"), "utf8");
   const env = {};
-  for (const line of raw.split("\n")) {
-    const m = line.trim().match(/^([A-Z_]+)=(.*)$/);
-    if (m) env[m[1]] = m[2].trim();
+  for (const envFile of [
+    path.join(WORKSPACE_ROOT, ".env"),
+    path.join(REPO_ROOT, ".env"),
+  ]) {
+    if (!fs.existsSync(envFile)) continue;
+    const raw = fs.readFileSync(envFile, "utf8");
+    for (const line of raw.split("\n")) {
+      const m = line.trim().match(/^([A-Z_]+)=(.*)$/);
+      if (m) env[m[1]] = m[2].trim();
+    }
   }
   return env;
 }
@@ -32,7 +40,7 @@ const TTS_PROVIDER = (ENV.TTS_PROVIDER || "vieneu").toLowerCase();
 
 // --- VieNeu TTS config (only required when TTS_PROVIDER=vieneu) ---
 const VIENEU_API_URL = (ENV.VIENEU_API_URL || "http://127.0.0.1:8001").replace(/\/+$/, "");
-const VIENEU_VOICE = ENV.VIENEU_VOICE || "Minh Đức";
+const VIENEU_VOICE = ENV.TTS_VOICE || ENV.VIENEU_VOICE || "Hải Đăng";
 const VIENEU_SPEED = parseFloat(ENV.VIENEU_SPEED) || 1.0;
 
 // --- Vbee config (only required when TTS_PROVIDER=vbee) ---
@@ -56,8 +64,8 @@ if (TTS_PROVIDER === "vbee") {
 
 console.log(`TTS provider: ${TTS_PROVIDER}`);
 
-// TTS input uses phonetic Vietnamese spelling ("Đép" / "Đép Ốp") so Vbee
-// pronounces "Dev" / "DevOps" correctly — on-screen captions in index.html
+// TTS input uses phonetic Vietnamese spelling ("Đép" / "Đép Ốp") so TTS
+// pronounces "Dev" / "DevOps" correctly - on-screen captions in index.html
 // keep the real spelling "Dev" / "DevOps".
 const LINES = [
   { id: "line-1", text: "Đây là Đép." },
@@ -71,7 +79,7 @@ const LINES = [
 ];
 
 // ============================================================
-// Edge TTS — Node.js API via edge-tts-universal (no Python needed)
+// Edge TTS - Node.js API via edge-tts-universal (no Python needed)
 // ============================================================
 
 function speedRateToEdgeRate(rate) {
@@ -89,16 +97,16 @@ async function generateEdgeSpeech(text, outPath) {
 }
 
 // ============================================================
-// VieNeu TTS — REST API (CIT Voice Studio / VieNeu-TTS)
+// VieNeu TTS - REST API or direct local Python scripts/tts_tool.py
 // ============================================================
 
-async function generateVieNeuSpeech(text, outPath) {
+let useVieNeuHttpApi = false;
+
+async function generateVieNeuApiSpeech(text, outPath) {
   const url = `${VIENEU_API_URL}/api/tts/generate`;
   const res = await fetch(url, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       text,
       voice_id: VIENEU_VOICE || undefined,
@@ -114,8 +122,33 @@ async function generateVieNeuSpeech(text, outPath) {
   fs.writeFileSync(outPath, buf);
 }
 
+async function generateVieNeuLocalSpeech(text, outPath) {
+  const ttsToolPath = path.join(WORKSPACE_ROOT, "scripts", "tts_tool.py");
+  if (!fs.existsSync(ttsToolPath)) {
+    throw new Error(`Không tìm thấy script local VieNeu TTS tại: ${ttsToolPath}`);
+  }
+  const wavTemp = outPath.replace(/\.mp3$/i, ".tmp.wav");
+  await execFileAsync("python", [ttsToolPath, text, wavTemp, VIENEU_VOICE], {
+    env: { ...process.env, PYTHONIOENCODING: "utf-8" },
+  });
+  // Convert 48kHz WAV to clean MP3 & trim trailing/leading silence
+  await execFileAsync("ffmpeg", [
+    "-y",
+    "-i",
+    wavTemp,
+    "-af",
+    "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-45dB:detection=peak,areverse,silenceremove=start_periods=1:start_duration=0.04:start_threshold=-45dB:detection=peak,areverse",
+    "-acodec",
+    "libmp3lame",
+    "-b:a",
+    "192k",
+    outPath,
+  ]);
+  if (fs.existsSync(wavTemp)) fs.unlinkSync(wavTemp);
+}
+
 // ============================================================
-// Vbee TTS — REST API (giữ nguyên logic cũ)
+// Vbee TTS - REST API
 // ============================================================
 
 async function generateVbeeSpeech(text) {
@@ -200,16 +233,18 @@ async function main() {
 
   if (TTS_PROVIDER === "vieneu") {
     try {
-      const health = await fetch(`${VIENEU_API_URL}/health`, { signal: AbortSignal.timeout(3000) });
-      if (!health.ok) {
-        console.warn(`[VieNeu] Cảnh báo: Server trả về HTTP ${health.status}`);
-      }
-    } catch (err) {
-      throw new Error(
-        `TTS_PROVIDER=vieneu nhưng không kết nối được tới ${VIENEU_API_URL}.\n` +
-          "Hãy đảm bảo server VieNeu TTS (CIT Voice Studio) đang chạy tại địa chỉ này.",
-      );
+      const health = await fetch(`${VIENEU_API_URL}/health`, {
+        signal: AbortSignal.timeout(1500),
+      });
+      useVieNeuHttpApi = health.ok;
+    } catch {
+      useVieNeuHttpApi = false;
     }
+    console.log(
+      useVieNeuHttpApi
+        ? `[VieNeu] Dùng HTTP API tại ${VIENEU_API_URL} (giọng: ${VIENEU_VOICE})`
+        : `[VieNeu] Chạy trực tiếp local Python scripts/tts_tool.py (giọng: ${VIENEU_VOICE})`,
+    );
   }
 
   for (const line of LINES) {
@@ -219,7 +254,11 @@ async function main() {
     if (TTS_PROVIDER === "edge") {
       await generateEdgeSpeech(line.text, outPath);
     } else if (TTS_PROVIDER === "vieneu") {
-      await generateVieNeuSpeech(line.text, outPath);
+      if (useVieNeuHttpApi) {
+        await generateVieNeuApiSpeech(line.text, outPath);
+      } else {
+        await generateVieNeuLocalSpeech(line.text, outPath);
+      }
     } else {
       const audioUrl = await generateVbeeSpeech(line.text);
       await downloadAudio(audioUrl, outPath);

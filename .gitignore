@@ -9,9 +9,11 @@ ffmpeg/
 3.mp3
 tiktok_audio.mp3
 
-# Build outputs & caches
+# Build outputs, virtualenvs & caches
 **/node_modules/
 **/.venv/
+**/__pycache__/
+*.pyc
 **/renders/
 **/snapshots/
 **/.hyperframes/
@@ -19,19 +21,24 @@ tiktok_audio.mp3
 **/.waveform-cache/
 **/.git/
 
-# Skills (already exist)
-**/.agents/skills/
-**/.claude/skills/
-
-# Temp folders & sub-repos
+# Heavy external repos & temp folders
+auto-compare-video/VieNeu-TTS/
 auto-video/
 claude-codes-influencers/
+_tmp_*/
+logs/
+Test/
+Videos/*.mp4
 .cursor/
+.vscode/
 
-# Environment files
+# Environment files & secrets
 .env
 .env.local
 .env.*.local
+**/.env
+**/.env.local
+**/.env.*.local
 
 # Logs and OS files
 Thumbs.db

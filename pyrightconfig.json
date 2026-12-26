@@ -1,0 +1,6 @@
+{
+  "extraPaths": [
+    "auto-compare-video/VieNeu-TTS/src"
+  ],
+  "reportMissingImports": "none"
+}

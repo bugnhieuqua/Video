@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>CodeSnap Python — Nhập a, b và tính tổng</title>
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "JetBrains Mono"; font-weight: 400; font-style: normal; src: url("assets/fonts/JetBrainsMono-Regular.ttf") format("truetype"); }
+      @font-face { font-family: "JetBrains Mono"; font-weight: 700; font-style: normal; src: url("assets/fonts/JetBrainsMono-Bold.ttf") format("truetype"); }
+      @font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-style: normal; src: url("assets/fonts/BeVietnamPro-SemiBold.ttf") format("truetype"); }
+      @font-face { font-family: "Be Vietnam Pro"; font-weight: 800; font-style: normal; src: url("assets/fonts/BeVietnamPro-ExtraBold.ttf") format("truetype"); }
+
+      :root {
+        --backdrop: #AAB6C3;
+        --window-bg: #141517;
+        --window-edge: #26292E;
+        --lnum: #828894;
+        --fg: #F4F2EE;
+        --kw: #A2A7B0;
+        --str: #37D6B0;
+        --fn: #FFFFFF;
+        --op: #B4BAC2;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 1920px; height: 1080px; overflow: hidden;
+        background: var(--backdrop);
+        font-family: "JetBrains Mono", monospace;
+        color: var(--fg);
+        user-select: none;
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative; width: 1920px; height: 1080px;
+        background: radial-gradient(circle at 50% 45%, #B8C4D1 0%, #AAB6C3 60%, #99A6B4 100%);
+        overflow: hidden;
+      }
+      .clip { position: absolute; inset: 0; }
+
+      #eyebrow {
+        position: absolute; bottom: 22px; right: 56px;
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 700; font-size: 16px; letter-spacing: 0.18em;
+        text-transform: uppercase; color: #282C33;
+        z-index: 20;
+      }
+
+      #codesnap-wrap {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        padding: 58px 86px;
+      }
+      #codesnap-card {
+        position: relative;
+        width: 1660px; height: 936px;
+        background: var(--window-bg);
+        border: 1.5px solid var(--window-edge);
+        border-radius: 18px;
+        box-shadow: 0 34px 80px rgba(0, 0, 0, 0.44), 0 8px 20px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+      }
+
+      #titlebar {
+        position: relative; z-index: 15;
+        height: 68px; padding: 0 28px;
+        display: flex; align-items: center; justify-content: space-between;
+        background: #141517;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .dots { display: flex; gap: 14px; align-items: center; }
+      .dot { width: 18px; height: 18px; border-radius: 50%; }
+      .dot-r { background: #FF5F56; }
+      .dot-y { background: #FFBD2E; }
+      .dot-g { background: #27C93F; }
+      #tab-name {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        font-family: "Be Vietnam Pro", sans-serif; font-weight: 600;
+        font-size: 20px; color: #9DA3AE; letter-spacing: 0.02em;
+      }
+      #status-pill {
+        font-size: 15px; font-weight: 700; color: #37D6B0;
+        background: rgba(55, 214, 176, 0.14);
+        border: 1px solid rgba(55, 214, 176, 0.35);
+        padding: 6px 16px; border-radius: 999px;
+        opacity: 0;
+      }
+
+      #editor-viewport {
+        position: absolute; top: 68px; left: 0; right: 0; bottom: 0;
+        overflow: hidden; background: var(--window-bg);
+      }
+      #camera {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        padding: 84px 72px 40px 64px;
+        transform-origin: 0% 0%;
+      }
+      .code-row {
+        display: flex; align-items: baseline;
+        font-size: 40px; line-height: 1.9;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      #row-1 { opacity: 1; }
+      .lnum {
+        width: 58px; margin-right: 36px;
+        text-align: right; color: var(--lnum);
+        font-weight: 400; font-size: 30px;
+        flex-shrink: 0;
+      }
+      .lcode { display: inline-flex; align-items: baseline; }
+      .ch { display: inline-block; opacity: 0; }
+      .ch.kw { color: var(--kw); font-weight: 700; }
+      .ch.id { color: var(--fg); font-weight: 700; }
+      .ch.fn { color: var(--fn); font-weight: 700; }
+      .ch.str { color: var(--str); font-weight: 700; }
+      .ch.op { color: var(--op); font-weight: 700; }
+
+      /* Integrated dark Terminal drawer */
+      #terminal-panel {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 420px;
+        background: #0D0E10;
+        border-top: 2px solid #2C3037;
+        padding: 28px 56px;
+        z-index: 20;
+        box-shadow: 0 -24px 50px rgba(0, 0, 0, 0.55);
+      }
+      #term-header {
+        display: flex; align-items: center; gap: 14px;
+        font-family: "Be Vietnam Pro", sans-serif;
+        font-size: 16px; font-weight: 800; letter-spacing: 0.1em;
+        text-transform: uppercase; color: #A6ACB6;
+        margin-bottom: 22px;
+      }
+      #term-dot { width: 11px; height: 11px; border-radius: 50%; background: #37D6B0; }
+      .term-line {
+        font-size: 32px; line-height: 1.72; font-weight: 700;
+        color: #F4F2EE; display: flex; align-items: center;
+      }
+      .prompt { color: #37D6B0; margin-right: 18px; }
+      .term-prompt-out { color: #DCE0E5; font-weight: 400; margin-right: 12px; }
+      .tch { opacity: 0; }
+      #line-a, #line-b, #line-result { opacity: 0; }
+      #line-result {
+        margin-top: 18px;
+        display: inline-flex; align-items: center;
+        padding: 10px 26px; border-radius: 14px;
+        background: rgba(55, 214, 176, 0.14);
+        border: 2px solid #37D6B0;
+        color: #5CF0CC;
+        font-size: 36px; line-height: 1.4;
+        box-shadow: 0 0 28px rgba(55, 214, 176, 0.22);
+      }
+      #term-cursor {
+        display: inline-block; width: 16px; height: 34px;
+        background: #37D6B0; margin-left: 6px; border-radius: 2px;
+      }
+      #done-glow {
+        position: absolute; inset: 0; pointer-events: none;
+        box-shadow: inset 0 0 80px rgba(55, 214, 176, 0.18);
+        opacity: 0; z-index: 25;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="18.63">
+      <section id="scene" class="clip" data-start="0" data-duration="18.63" data-track-index="1" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overflow>
+        <div id="codesnap-wrap">
+          <div id="codesnap-card" data-layout-allow-overflow>
+            <div id="titlebar" data-layout-allow-overlap data-layout-allow-occlusion>
+              <div class="dots">
+                <span class="dot dot-r"></span>
+                <span class="dot dot-y"></span>
+                <span class="dot dot-g"></span>
+              </div>
+              <div id="tab-name">tong.py — Python 3.11</div>
+              <div id="status-pill">CHẠY THÀNH CÔNG</div>
+            </div>
+
+            <div id="editor-viewport" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overflow>
+              <div id="camera" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overflow>
+<div class="code-row" id="row-1"><span class="lnum">1</span><span class="lcode"><span class="ch id" id="ch-0">a</span><span class="ch op" id="ch-1">&nbsp;</span><span class="ch op" id="ch-2">=</span><span class="ch op" id="ch-3">&nbsp;</span><span class="ch fn" id="ch-4">i</span><span class="ch fn" id="ch-5">n</span><span class="ch fn" id="ch-6">t</span><span class="ch op" id="ch-7">(</span><span class="ch fn" id="ch-8">i</span><span class="ch fn" id="ch-9">n</span><span class="ch fn" id="ch-10">p</span><span class="ch fn" id="ch-11">u</span><span class="ch fn" id="ch-12">t</span><span class="ch op" id="ch-13">(</span><span class="ch str" id="ch-14">&quot;</span><span class="ch str" id="ch-15">N</span><span class="ch str" id="ch-16">h</span><span class="ch str" id="ch-17">ậ</span><span class="ch str" id="ch-18">p</span><span class="ch str" id="ch-19">&nbsp;</span><span class="ch str" id="ch-20">s</span><span class="ch str" id="ch-21">ố</span><span class="ch str" id="ch-22">&nbsp;</span><span class="ch str" id="ch-23">a</span><span class="ch str" id="ch-24">:</span><span class="ch str" id="ch-25">&nbsp;</span><span class="ch str" id="ch-26">&quot;</span><span class="ch op" id="ch-27">)</span><span class="ch op" id="ch-28">)</span></span></div>
+<div class="code-row" id="row-2"><span class="lnum">2</span><span class="lcode"><span class="ch id" id="ch-29">b</span><span class="ch op" id="ch-30">&nbsp;</span><span class="ch op" id="ch-31">=</span><span class="ch op" id="ch-32">&nbsp;</span><span class="ch fn" id="ch-33">i</span><span class="ch fn" id="ch-34">n</span><span class="ch fn" id="ch-35">t</span><span class="ch op" id="ch-36">(</span><span class="ch fn" id="ch-37">i</span><span class="ch fn" id="ch-38">n</span><span class="ch fn" id="ch-39">p</span><span class="ch fn" id="ch-40">u</span><span class="ch fn" id="ch-41">t</span><span class="ch op" id="ch-42">(</span><span class="ch str" id="ch-43">&quot;</span><span class="ch str" id="ch-44">N</span><span class="ch str" id="ch-45">h</span><span class="ch str" id="ch-46">ậ</span><span class="ch str" id="ch-47">p</span><span class="ch str" id="ch-48">&nbsp;</span><span class="ch str" id="ch-49">s</span><span class="ch str" id="ch-50">ố</span><span class="ch str" id="ch-51">&nbsp;</span><span class="ch str" id="ch-52">b</span><span class="ch str" id="ch-53">:</span><span class="ch str" id="ch-54">&nbsp;</span><span class="ch str" id="ch-55">&quot;</span><span class="ch op" id="ch-56">)</span><span class="ch op" id="ch-57">)</span></span></div>
+<div class="code-row" id="row-3"><span class="lnum">3</span><span class="lcode">&nbsp;</span></div>
+<div class="code-row" id="row-4"><span class="lnum">4</span><span class="lcode"><span class="ch id" id="ch-58">t</span><span class="ch id" id="ch-59">o</span><span class="ch id" id="ch-60">n</span><span class="ch id" id="ch-61">g</span><span class="ch op" id="ch-62">&nbsp;</span><span class="ch op" id="ch-63">=</span><span class="ch op" id="ch-64">&nbsp;</span><span class="ch id" id="ch-65">a</span><span class="ch op" id="ch-66">&nbsp;</span><span class="ch op" id="ch-67">+</span><span class="ch op" id="ch-68">&nbsp;</span><span class="ch id" id="ch-69">b</span></span></div>
+<div class="code-row" id="row-5"><span class="lnum">5</span><span class="lcode"><span class="ch fn" id="ch-70">p</span><span class="ch fn" id="ch-71">r</span><span class="ch fn" id="ch-72">i</span><span class="ch fn" id="ch-73">n</span><span class="ch fn" id="ch-74">t</span><span class="ch op" id="ch-75">(</span><span class="ch kw" id="ch-76">f</span><span class="ch str" id="ch-77">&quot;</span><span class="ch str" id="ch-78">T</span><span class="ch str" id="ch-79">ổ</span><span class="ch str" id="ch-80">n</span><span class="ch str" id="ch-81">g</span><span class="ch str" id="ch-82">&nbsp;</span><span class="ch str" id="ch-83">c</span><span class="ch str" id="ch-84">ủ</span><span class="ch str" id="ch-85">a</span><span class="ch str" id="ch-86">&nbsp;</span><span class="ch str" id="ch-87">{</span><span class="ch str" id="ch-88">a</span><span class="ch str" id="ch-89">}</span><span class="ch str" id="ch-90">&nbsp;</span><span class="ch str" id="ch-91">+</span><span class="ch str" id="ch-92">&nbsp;</span><span class="ch str" id="ch-93">{</span><span class="ch str" id="ch-94">b</span><span class="ch str" id="ch-95">}</span><span class="ch str" id="ch-96">&nbsp;</span><span class="ch str" id="ch-97">=</span><span class="ch str" id="ch-98">&nbsp;</span><span class="ch str" id="ch-99">{</span><span class="ch str" id="ch-100">t</span><span class="ch str" id="ch-101">o</span><span class="ch str" id="ch-102">n</span><span class="ch str" id="ch-103">g</span><span class="ch str" id="ch-104">}</span><span class="ch str" id="ch-105">&quot;</span><span class="ch op" id="ch-106">)</span></span></div>
+              </div>
+            </div>
+
+            <div id="terminal-panel" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overflow>
+              <div id="term-header"><span id="term-dot"></span>Terminal · PowerShell</div>
+              <div class="term-line"><span class="prompt">PS E:\Video&gt;</span><span id="term-cmd"><span class="tch" id="cmd-0">p</span><span class="tch" id="cmd-1">y</span><span class="tch" id="cmd-2">t</span><span class="tch" id="cmd-3">h</span><span class="tch" id="cmd-4">o</span><span class="tch" id="cmd-5">n</span><span class="tch" id="cmd-6">&nbsp;</span><span class="tch" id="cmd-7">t</span><span class="tch" id="cmd-8">o</span><span class="tch" id="cmd-9">n</span><span class="tch" id="cmd-10">g</span><span class="tch" id="cmd-11">.</span><span class="tch" id="cmd-12">p</span><span class="tch" id="cmd-13">y</span></span><span id="term-cursor"></span></div>
+              <div class="term-line" id="line-a"><span class="term-prompt-out">Nhập số a:</span><span><span class="tch" id="inpa-0">1</span><span class="tch" id="inpa-1">5</span></span></div>
+              <div class="term-line" id="line-b"><span class="term-prompt-out">Nhập số b:</span><span><span class="tch" id="inpb-0">2</span><span class="tch" id="inpb-1">7</span></span></div>
+              <div class="term-line" id="line-result">Tổng của 15 + 27 = 42</div>
+            </div>
+            <div id="done-glow"></div>
+          </div>
+        </div>
+        <div id="eyebrow">THANG DAI IT</div>
+      </section>
+
+      <audio id="master-audio" class="clip" src="assets/sfx/master_audio.mp3" volume="1.0"
+             data-start="0" data-duration="18.63" data-track-index="20"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      const CHAR_STEPS = [{"id":"ch-0","t":0.85},{"id":"ch-1","t":0.917},{"id":"ch-2","t":0.959},{"id":"ch-3","t":1.015},{"id":"ch-4","t":1.057},{"id":"ch-5","t":1.135},{"id":"ch-6","t":1.191},{"id":"ch-7","t":1.258},{"id":"ch-8","t":1.336},{"id":"ch-9","t":1.392},{"id":"ch-10","t":1.459},{"id":"ch-11","t":1.537},{"id":"ch-12","t":1.593},{"id":"ch-13","t":1.66},{"id":"ch-14","t":1.738},{"id":"ch-15","t":1.794},{"id":"ch-16","t":1.861},{"id":"ch-17","t":1.939},{"id":"ch-18","t":1.995},{"id":"ch-19","t":2.062},{"id":"ch-20","t":2.104},{"id":"ch-21","t":2.16},{"id":"ch-22","t":2.227},{"id":"ch-23","t":2.269},{"id":"ch-24","t":2.325},{"id":"ch-25","t":2.392},{"id":"ch-26","t":2.434},{"id":"ch-27","t":2.49},{"id":"ch-28","t":2.557},{"id":"ch-29","t":2.915},{"id":"ch-30","t":2.971},{"id":"ch-31","t":3.013},{"id":"ch-32","t":3.091},{"id":"ch-33","t":3.133},{"id":"ch-34","t":3.2},{"id":"ch-35","t":3.278},{"id":"ch-36","t":3.334},{"id":"ch-37","t":3.401},{"id":"ch-38","t":3.479},{"id":"ch-39","t":3.535},{"id":"ch-40","t":3.602},{"id":"ch-41","t":3.68},{"id":"ch-42","t":3.736},{"id":"ch-43","t":3.803},{"id":"ch-44","t":3.881},{"id":"ch-45","t":3.937},{"id":"ch-46","t":4.004},{"id":"ch-47","t":4.082},{"id":"ch-48","t":4.138},{"id":"ch-49","t":4.18},{"id":"ch-50","t":4.258},{"id":"ch-51","t":4.314},{"id":"ch-52","t":4.356},{"id":"ch-53","t":4.434},{"id":"ch-54","t":4.49},{"id":"ch-55","t":4.532},{"id":"ch-56","t":4.61},{"id":"ch-57","t":4.666},{"id":"ch-58","t":5.393},{"id":"ch-59","t":5.471},{"id":"ch-60","t":5.527},{"id":"ch-61","t":5.594},{"id":"ch-62","t":5.672},{"id":"ch-63","t":5.714},{"id":"ch-64","t":5.781},{"id":"ch-65","t":5.823},{"id":"ch-66","t":5.879},{"id":"ch-67","t":5.921},{"id":"ch-68","t":5.999},{"id":"ch-69","t":6.041},{"id":"ch-70","t":6.388},{"id":"ch-71","t":6.466},{"id":"ch-72","t":6.522},{"id":"ch-73","t":6.589},{"id":"ch-74","t":6.667},{"id":"ch-75","t":6.723},{"id":"ch-76","t":6.79},{"id":"ch-77","t":6.868},{"id":"ch-78","t":6.924},{"id":"ch-79","t":6.991},{"id":"ch-80","t":7.069},{"id":"ch-81","t":7.125},{"id":"ch-82","t":7.192},{"id":"ch-83","t":7.234},{"id":"ch-84","t":7.29},{"id":"ch-85","t":7.357},{"id":"ch-86","t":7.435},{"id":"ch-87","t":7.477},{"id":"ch-88","t":7.544},{"id":"ch-89","t":7.622},{"id":"ch-90","t":7.678},{"id":"ch-91","t":7.72},{"id":"ch-92","t":7.798},{"id":"ch-93","t":7.84},{"id":"ch-94","t":7.907},{"id":"ch-95","t":7.985},{"id":"ch-96","t":8.041},{"id":"ch-97","t":8.083},{"id":"ch-98","t":8.161},{"id":"ch-99","t":8.203},{"id":"ch-100","t":8.27},{"id":"ch-101","t":8.348},{"id":"ch-102","t":8.404},{"id":"ch-103","t":8.471},{"id":"ch-104","t":8.549},{"id":"ch-105","t":8.605},{"id":"ch-106","t":8.672}];
+      const TERM_STEPS = [{"id":"cmd-0","t":10.83},{"id":"cmd-1","t":10.905},{"id":"cmd-2","t":10.98},{"id":"cmd-3","t":11.055},{"id":"cmd-4","t":11.13},{"id":"cmd-5","t":11.205},{"id":"cmd-6","t":11.28},{"id":"cmd-7","t":11.355},{"id":"cmd-8","t":11.43},{"id":"cmd-9","t":11.505},{"id":"cmd-10","t":11.58},{"id":"cmd-11","t":11.655},{"id":"cmd-12","t":11.73},{"id":"cmd-13","t":11.805},{"id":"inpa-0","t":13.12},{"id":"inpa-1","t":13.26},{"id":"inpb-0","t":14.59},{"id":"inpb-1","t":14.73}];
+      const LT = {"1":{"start":0.85,"end":2.635},"2":{"start":2.915,"end":4.733},"3":{"start":5.153,"end":5.393},"4":{"start":5.393,"end":6.108},"5":{"start":6.388,"end":8.75}};
+      const CODE_DONE_T = 9.03;
+      const TERM_OPEN_T = 10.28;
+      const CMD_ENTER_T = 12.02;
+      const PROMPT_A_T = 12.47;
+      const PROMPT_B_T = 13.94;
+      const RESULT_T = 15.43;
+      const ROOT_DURATION = 18.63;
+
+      // Initial deterministic state (only line 1 visible!)
+      tl.set("#codesnap-card", { scale: 0.985, opacity: 1 }, 0);
+      tl.set("#terminal-panel", { y: 440 }, 0);
+      tl.set("#camera", { scale: 1.0, x: 0, y: 0 }, 0);
+      tl.set("#row-1", { opacity: 1 }, 0);
+      for (let ln = 2; ln <= 5; ln++) {
+        tl.set("#row-" + ln, { opacity: 1 }, LT[ln - 1].end);
+      }
+
+      tl.to("#codesnap-card", { scale: 1, duration: 0.45, ease: "power3.out" }, 0);
+
+      // Type code character by character
+      CHAR_STEPS.forEach((s) => tl.set("#" + s.id, { opacity: 1 }, s.t));
+
+      // Dynamic Camera Zoom-In / Pan / Zoom-Out
+      tl.to("#camera", { scale: 1.32, x: -30, y: -42, duration: 0.72, ease: "power2.inOut" }, LT[1].start);
+      tl.to("#camera", { scale: 1.24, x: -24, y: -158, duration: 0.70, ease: "power2.inOut" }, LT[4].start - 0.14);
+      tl.to("#camera", { scale: 1.0, x: 0, y: 0, duration: 0.80, ease: "power3.inOut" }, CODE_DONE_T + 0.15);
+
+      // Slide up Terminal drawer
+      tl.to("#terminal-panel", { y: 0, duration: 0.50, ease: "power3.out" }, TERM_OPEN_T);
+      tl.to("#camera", { scale: 0.82, x: 24, y: -30, duration: 0.50, ease: "power3.out" }, TERM_OPEN_T);
+      tl.set("#tab-name", { textContent: "Terminal — python tong.py" }, TERM_OPEN_T + 0.08);
+
+      // Blinking cursor on command line before Enter
+      const cReps = Math.max(2, Math.floor((CMD_ENTER_T - TERM_OPEN_T) / 0.36));
+      tl.to("#term-cursor", { opacity: 0, duration: 0.18, yoyo: true, repeat: cReps * 2 - 1, ease: "steps(1)" }, TERM_OPEN_T);
+      tl.set("#term-cursor", { opacity: 0 }, CMD_ENTER_T);
+
+      // Terminal typing steps + interactive prompts
+      TERM_STEPS.forEach((s) => tl.set("#" + s.id, { opacity: 1 }, s.t));
+      tl.to("#line-a", { opacity: 1, duration: 0.18 }, PROMPT_A_T);
+      tl.to("#line-b", { opacity: 1, duration: 0.18 }, PROMPT_B_T);
+
+      // Highlight final sum result cleanly!
+      tl.fromTo("#line-result", { opacity: 0, y: 12, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.4)" }, RESULT_T);
+      tl.to("#status-pill", { opacity: 1, duration: 0.35 }, RESULT_T);
+      tl.to("#done-glow", { opacity: 1, duration: 0.55 }, RESULT_T);
+      tl.to("#done-glow", { opacity: 0.35, duration: 1.0, ease: "sine.inOut" }, RESULT_T + 0.7);
+      tl.to("#codesnap-card", { scale: 0.98, duration: 0.65, ease: "power2.inOut" }, ROOT_DURATION - 0.75);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

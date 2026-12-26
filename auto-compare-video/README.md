@@ -43,12 +43,8 @@ Một số demo video ngắn dạng TikTok/Reels/Shorts đã xuất bản:
 |---|---|---|
 | Thiên thạch vs Sao băng | Meteorite vs Meteor | [`videos/thien-thach-vs-sao-bang/`](videos/thien-thach-vs-sao-bang/) |
 | Dev vs DevOps | "Dev xây, DevOps vận hành" | [`videos/dev-vs-devops/`](videos/dev-vs-devops/) |
-| Tương lai đơn vs Tương lai gần | Will vs Going to | [`videos/will-vs-going-to/`](videos/will-vs-going-to/) |
-| Lốp vs Như | "Như cũng là Lốp" (Twist kết thúc) | [`videos/lop-vs-nhu/`](videos/lop-vs-nhu/) |
-| Đi lạc vs Đi nhầm đường | Quby Host (Twist ngắt đột ngột) | [`videos/di-lac-vs-di-nham-duong/`](videos/di-lac-vs-di-nham-duong/) |
-| Hardware vs Software | Máy tính (45 dòng, 15 visual examples, Quby) | [`videos/hardware-vs-software/`](videos/hardware-vs-software/) |
-| What vs Why | "What là cái gì, Why là tại..." (Cắt ngang, Quby) | [`videos/what-vs-why/`](videos/what-vs-why/) |
-| Giới thiệu Python | Python intro (Quby host, 30s) | [`videos/gioi-thieu-python/`](videos/gioi-thieu-python/) |
+| Giới thiệu Python | Python intro (Quby host, 1 khung) | [`videos/gioi-thieu-python/`](videos/gioi-thieu-python/) |
+| Python tính tổng a + b | CodeSnap tối đen phóng to/thu nhỏ `tong.py` (`/Snap-Video` kiểm nghiệm) | [`videos/python-tong-ab/`](videos/python-tong-ab/) |
 
 ## 📌 Tính năng nổi bật
 
